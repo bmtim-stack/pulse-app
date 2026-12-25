@@ -114,12 +114,38 @@
       background: rgba(255,255,255,0.16); border: 2px solid rgba(255,255,255,0.45);
       transition: transform 3.8s ease-in-out;
     }
+    #splash {
+      position: fixed; inset: 0; z-index: 90;
+      display: grid; place-items: center; text-align: center; padding: 24px;
+      background: radial-gradient(circle at 25% 20%, var(--accent), transparent 55%),
+                  radial-gradient(circle at 80% 85%, var(--green), transparent 55%),
+                  #111110;
+      transition: opacity 0.45s ease, transform 0.55s cubic-bezier(0.22, 1, 0.36, 1), visibility 0.45s;
+    }
+    #splash.hide { opacity: 0; transform: translateY(-10px); visibility: hidden; pointer-events: none; }
+    .splash-box {
+      background: rgba(244, 239, 230, 0.94); color: #171716;
+      border-radius: 32px; padding: 28px 26px; max-width: 340px; width: 100%;
+      box-shadow: 0 20px 50px rgba(0,0,0,0.35);
+    }
+    .splash-brand { font-size: 12px; letter-spacing: 0.22em; text-transform: uppercase; opacity: 0.65; margin: 0 0 8px; }
+    .splash-title { font-size: 26px; font-weight: 600; margin: 0; letter-spacing: -0.02em; }
+    .splash-sub { margin: 8px 0 0; font-size: 14px; color: #55524d; }
+    @media (prefers-reduced-motion: reduce) { #splash { transition: none; } }
   </style>
 </head>
 <body>
+  <div id="splash" onclick="dismissSplash()">
+    <div class="splash-box">
+      <p class="splash-brand">PULSE</p>
+      <h1 class="splash-title">Bonjour Chloé</h1>
+      <p class="splash-sub">Prête à s’y mettre ?</p>
+    </div>
+  </div>
+
   <div class="wrap">
     <div class="top">
-      <p class="brand">PULSE</p>
+      <p class="brand" onclick="replaySplash()" style="cursor:pointer" title="Revoir l'accueil">PULSE</p>
       <div class="row">
         <button class="light small" onclick="closeDay()">Clôturer jour</button>
         <button class="light small" onclick="cycleTheme()">Thème</button>
@@ -158,7 +184,7 @@
         <img id="photoPreview" class="preview hidden" alt="Aperçu repas" />
         <input type="file" id="photoInput" accept="image/*" capture="environment" class="hidden" onchange="onPhoto()" />
         <button style="width:100%" onclick="photoInput.click()">Prendre ou choisir une photo (IA)</button>
-        <p class="ex-meta" id="photoNote" style="margin:8px 0">Estimation IA. Vérifie avant d’ajouter.</p>
+        <p class="ex-meta" id="photoNote" style="margin:8px 0">Estimation IA avec compression auto. Vérifie avant d’ajouter.</p>
         <input id="mealPlat" placeholder="Plat" style="margin-bottom:8px" />
         <div class="grid3">
           <input id="mealKcal" type="number" placeholder="kcal" />
@@ -187,7 +213,7 @@
           <select id="cookTool">
             <option>Air Fryer</option><option>Four</option><option>Poêle</option><option>Micro-ondes</option><option>Sans cuisson</option>
           </select>
-          <select id="recipeTag">
+          <select id="recipeTag" onchange="renderRecipeMatches()">
             <option value="all">Tous formats</option>
             <option value="rapide">Express (<15 min)</option>
             <option value="prot">Hyperprotéiné</option>
@@ -343,6 +369,7 @@
         <div class="row" style="margin-bottom:8px">
           <input id="apiKeyInp" type="password" autocomplete="off" placeholder="Clé API Gemini (localStorage)" />
           <button onclick="saveKey()">Sauver</button>
+          <button class="ghost" onclick="clearKey()">Effacer</button>
         </div>
 
         <div class="checkin-box">
@@ -463,18 +490,48 @@
       'Marche 5 minutes sans téléphone.',
       'Étire les épaules et la nuque 60 secondes.'
     ];
-    const todayKey = () => new Date().toISOString().slice(0, 10);
-    const fmtDate = (iso) => {
+
+    function todayKey() {
+      const now = new Date();
+      const y = now.getFullYear();
+      const m = String(now.getMonth() + 1).padStart(2, '0');
+      const d = String(now.getDate()).padStart(2, '0');
+      return `${y}-${m}-${d}`;
+    }
+    function fmtDate(iso) {
       const d = new Date(iso + 'T12:00:00');
       return isNaN(d) ? iso : d.toLocaleDateString('fr-FR', { day: '2-digit', month: 'short' });
-    };
+    }
+
+    // Splash
+    function dismissSplash() {
+      const el = document.getElementById('splash');
+      if (!el) return;
+      el.classList.add('hide');
+      sessionStorage.setItem('pulse_splash_seen', '1');
+    }
+    function replaySplash() {
+      const el = document.getElementById('splash');
+      if (!el) return;
+      el.classList.remove('hide');
+      setTimeout(dismissSplash, 950);
+    }
+    (function initSplash() {
+      const el = document.getElementById('splash');
+      if (!el) return;
+      if (window.matchMedia('(prefers-reduced-motion: reduce)').matches || sessionStorage.getItem('pulse_splash_seen')) {
+        el.classList.add('hide');
+        return;
+      }
+      setTimeout(dismissSplash, 950);
+    })();
 
     const raw = JSON.parse(localStorage.getItem('pulse_tonus') || 'null') || {};
     const st = {
       t: raw.t ?? (new Date().getDay()%7),
       goal: raw.goal ?? 1750, pace: raw.pace ?? -400,
       protProfile: raw.protProfile || { weight: 0, factor: 2.0 },
-      mange: raw.mange ?? 0, sport: raw.sport ?? 0, eau: raw.eau ?? 0, steps: raw.steps ?? 0,
+      sport: raw.sport ?? 0, eau: raw.eau ?? 0, steps: raw.steps ?? 0,
       meals: Array.isArray(raw.meals) ? raw.meals.map(m => ({ ...m, date: m.date || todayKey() })) : [],
       weights: Array.isArray(raw.weights) ? raw.weights.map(w => typeof w === 'number' ? { date: todayKey(), kg: w } : w) : [],
       dailyLogs: Array.isArray(raw.dailyLogs) ? raw.dailyLogs : [],
@@ -485,57 +542,93 @@
       activeCustomSession: Array.isArray(raw.activeCustomSession) ? raw.activeCustomSession : null,
       condition: raw.condition || { energy: 6, sleep: 7, hunger: 5, sore: 3, phase: 'sèche standard' },
       checkins: Array.isArray(raw.checkins) ? raw.checkins : [],
-      chat: Array.isArray(raw.chat) ? raw.chat : [{ role: 'bot', text: 'Salut, je suis Sora. Règle ton poids et ton état physique au-dessus pour ajuster ta sèche.' }],
+      chat: Array.isArray(raw.chat) ? raw.chat : [{ role: 'bot', text: 'Salut Chloé, je suis Sora. Règle ton poids et ton état physique au-dessus pour ajuster ta sèche.' }],
       apiKey: raw.apiKey || '',
       mood: raw.mood || { x: 50, y: 35 }
     };
 
     const urlSteps = new URLSearchParams(location.search).get('steps');
-    if (urlSteps && !isNaN(+urlSteps)) st.steps = +urlSteps;
+    if (urlSteps && !isNaN(+urlSteps)) st.steps = Math.max(0, +urlSteps);
 
-    function getTodayProt(){
-      const d = todayKey();
-      return st.meals.filter(m => m.date === d).reduce((s, m) => s + (m.prot || 0), 0);
+    let activeTab = 'jour';
+    let draftRecipe = null;
+
+    function getDayTotals(dateStr) {
+      const list = st.meals.filter(m => m.date === dateStr);
+      return {
+        kcal: list.reduce((s, m) => s + (+m.kcal || 0), 0),
+        prot: list.reduce((s, m) => s + (+m.prot || 0), 0)
+      };
     }
-    function getProtTarget(){
-      const w = +st.protProfile.weight || (st.weights.length ? st.weights[st.weights.length-1].kg : 0);
+    function getTodayKcal() { return getDayTotals(todayKey()).kcal; }
+    function getTodayProt() { return getDayTotals(todayKey()).prot; }
+    function getProtTarget() {
+      const w = +st.protProfile.weight || (st.weights.length ? st.weights[st.weights.length - 1].kg : 0);
       const f = +st.protProfile.factor || 2.0;
       return w > 0 ? Math.round(w * f) : 0;
     }
+
     function upsertDailyLog() {
       const d = todayKey();
-      const prot = getTodayProt();
-      const entry = { date: d, kcal: st.mange, sport: st.sport, steps: st.steps, water: st.eau, prot, goal: st.goal };
+      const totals = getDayTotals(d);
+      const entry = { date: d, kcal: totals.kcal, sport: st.sport, steps: st.steps, water: st.eau, prot: totals.prot, goal: st.goal };
       const idx = st.dailyLogs.findIndex(x => x.date === d);
       if (idx >= 0) st.dailyLogs[idx] = entry; else st.dailyLogs.push(entry);
       st.dailyLogs.sort((a, b) => a.date.localeCompare(b.date));
     }
-    const save = () => { upsertDailyLog(); localStorage.setItem('pulse_tonus', JSON.stringify(st)); render(); };
-    function cycleTheme(){ st.t=(st.t+1)%THEMES.length; save(); }
-    function tab(id,b){
-      ['jour','repas','sport','evol','moi','coach'].forEach(x=>document.getElementById('tab-'+x).classList.toggle('hidden',x!==id));
-      document.querySelectorAll('.nav button').forEach(n=>n.classList.remove('active'));
-      b.classList.add('active');
-      if (id === 'evol') renderEvol();
-    }
-    function saveKey(){ st.apiKey = apiKeyInp.value.trim(); save(); pushChat('bot', st.apiKey ? 'Clé enregistrée en local.' : 'Clé effacée.'); }
-    function addWater(d){ st.eau=Math.max(0,st.eau+d); save(); }
 
-    function syncProteinTarget(){
+    function persist() {
+      upsertDailyLog();
+      localStorage.setItem('pulse_tonus', JSON.stringify(st));
+    }
+
+    function cycleTheme() { st.t = (st.t + 1) % THEMES.length; persist(); applyTheme(); }
+    function applyTheme() {
+      const [r, g] = THEMES[st.t % THEMES.length];
+      document.documentElement.style.setProperty('--accent', r);
+      document.documentElement.style.setProperty('--green', g);
+    }
+
+    function tab(id, b) {
+      activeTab = id;
+      ['jour','repas','sport','evol','moi','coach'].forEach(x => document.getElementById('tab-' + x).classList.toggle('hidden', x !== id));
+      document.querySelectorAll('.nav button').forEach(n => n.classList.remove('active'));
+      if (b) b.classList.add('active');
+      if (id === 'evol') renderEvol();
+      if (id === 'coach') renderChat();
+    }
+
+    function saveKey() {
+      st.apiKey = apiKeyInp.value.trim();
+      persist();
+      pushChat('bot', st.apiKey ? 'Clé enregistrée en local.' : 'Clé vide.');
+    }
+    function clearKey() {
+      st.apiKey = '';
+      apiKeyInp.value = '';
+      persist();
+      pushChat('bot', 'Clé API effacée de cet appareil.');
+    }
+
+    function addWater(d) { st.eau = Math.max(0, st.eau + d); persist(); renderJour(); }
+
+    function syncProteinTarget() {
       const typedW = +protWeightInp.value;
       if (typedW > 0) st.protProfile.weight = typedW;
       st.protProfile.factor = +protFactorSel.value || 2.0;
-      localStorage.setItem('pulse_tonus', JSON.stringify(st));
+      persist();
       renderProteinStatus();
     }
-    function syncGoalKcal(){
+    function syncGoalKcal() {
       const g = +goalKcalInp.value;
       if (g >= 1100 && g <= 4500) {
         st.goal = Math.round(g);
-        save();
+        persist();
+        renderJour();
+        renderProteinStatus();
       }
     }
-    function renderProteinStatus(){
+    function renderProteinStatus() {
       const cur = getTodayProt();
       const target = getProtTarget();
       if (!target) {
@@ -548,83 +641,137 @@
         : `Protéines : ${cur}g / ${target}g (objectif atteint)`;
     }
 
+    async function compressImageToBase64(file, maxDim = 1024, quality = 0.8) {
+      const dataUrl = await new Promise((resolve, reject) => {
+        const reader = new FileReader();
+        reader.onload = () => resolve(reader.result);
+        reader.onerror = reject;
+        reader.readAsDataURL(file);
+      });
+      const img = await new Promise((resolve, reject) => {
+        const i = new Image();
+        i.onload = () => resolve(i);
+        i.onerror = reject;
+        i.src = dataUrl;
+      });
+      const scale = Math.min(1, maxDim / Math.max(img.width || 1, img.height || 1));
+      const canvas = document.createElement('canvas');
+      canvas.width = Math.max(1, Math.round(img.width * scale));
+      canvas.height = Math.max(1, Math.round(img.height * scale));
+      const ctx = canvas.getContext('2d');
+      ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
+      const compressedUrl = canvas.toDataURL('image/jpeg', quality);
+      return { previewUrl: compressedUrl, base64: compressedUrl.split(',')[1] };
+    }
+
+    async function callGemini(promptText, inlineImageBase64 = null, timeoutMs = 15000) {
+      if (!st.apiKey) throw new Error('NO_KEY');
+      const controller = new AbortController();
+      const timer = setTimeout(() => controller.abort(), timeoutMs);
+      try {
+        const parts = [{ text: promptText }];
+        if (inlineImageBase64) parts.push({ inline_data: { mime_type: 'image/jpeg', data: inlineImageBase64 } });
+        const res = await fetch(
+          `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=${encodeURIComponent(st.apiKey)}`,
+          {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            signal: controller.signal,
+            body: JSON.stringify({ contents: [{ parts }] })
+          }
+        );
+        if (!res.ok) throw new Error('HTTP_' + res.status);
+        const data = await res.json();
+        return data?.candidates?.[0]?.content?.parts?.[0]?.text?.trim() || '';
+      } finally {
+        clearTimeout(timer);
+      }
+    }
+
     async function onPhoto() {
       const file = photoInput.files && photoInput.files[0];
       if (!file) return;
-      const reader = new FileReader();
-      reader.onload = async () => {
-        const dataUrl = reader.result;
-        photoPreview.src = dataUrl;
+      try {
+        const { previewUrl, base64 } = await compressImageToBase64(file);
+        photoPreview.src = previewUrl;
         photoPreview.classList.remove('hidden');
-        if (!st.apiKey) { photoNote.textContent = 'Ajoute ta clé dans Coach pour l’analyse auto.'; return; }
+        if (!st.apiKey) {
+          photoNote.textContent = 'Ajoute ta clé dans Coach pour l’analyse auto.';
+          return;
+        }
         photoNote.textContent = 'Analyse IA en cours…';
-        try {
-          const base64Image = dataUrl.split(',')[1];
-          const res = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=${encodeURIComponent(st.apiKey)}`, {
-            method: 'POST', headers: { 'Content-Type': 'application/json' },
-            body: JSON.stringify({ contents: [{ parts: [
-              { text: 'Analyse cette assiette (sans gluten, sèche). Format strict : Nom | Calories | Protéines' },
-              { inline_data: { mime_type: file.type || 'image/jpeg', data: base64Image } }
-            ]}]})
-          });
-          const data = await res.json();
-          const txt = data?.candidates?.[0]?.content?.parts?.[0]?.text?.trim() || '';
-          const [plat, kcal, prot] = txt.split('|').map(s => s.trim());
-          if (plat) mealPlat.value = plat;
-          if (kcal) mealKcal.value = kcal.replace(/[^\d]/g, '');
-          if (prot) mealProt.value = prot.replace(/[^\d]/g, '');
-          photoNote.textContent = 'Analyse terminée.';
-        } catch { photoNote.textContent = 'Erreur IA, remplis à la main.'; }
-      };
-      reader.readAsDataURL(file);
+        const txt = await callGemini(
+          'Analyse cette assiette (sans gluten, sèche). Format strict : Nom | Calories | Protéines',
+          base64
+        );
+        const [plat, kcal, prot] = txt.split('|').map(s => (s || '').trim());
+        if (plat) mealPlat.value = plat;
+        if (kcal) mealKcal.value = kcal.replace(/[^\d]/g, '');
+        if (prot) mealProt.value = prot.replace(/[^\d]/g, '');
+        photoNote.textContent = 'Analyse terminée. Vérifie avant d’ajouter.';
+      } catch (err) {
+        if (err?.name === 'AbortError') photoNote.textContent = 'Délai dépassé, réessaie ou remplis à la main.';
+        else if (String(err?.message || '').includes('HTTP_40')) photoNote.textContent = 'Clé API invalide ou refusée.';
+        else if (String(err?.message || '').includes('HTTP_429')) photoNote.textContent = 'Quota API atteint, réessaie plus tard.';
+        else photoNote.textContent = 'Erreur IA, remplis à la main.';
+      }
     }
 
-    function addMeal(){
+    function addMeal() {
       const name = mealPlat.value.trim() || 'Repas';
-      const kcal = +mealKcal.value || 320;
-      const prot = +mealProt.value || 25;
+      const kcal = Math.max(0, +mealKcal.value || 320);
+      const prot = Math.max(0, +mealProt.value || 25);
       const date = mealDate.value || journalDate.value || todayKey();
       st.meals.unshift({ id: Date.now(), name, kcal, prot, date });
-      if (date === todayKey()) st.mange += kcal;
       mealPlat.value = mealKcal.value = mealProt.value = '';
       journalDate.value = date;
-      save();
+      persist();
+      renderMeals();
+      renderJour();
+      renderProteinStatus();
     }
-    function delMeal(id){
-      const m = st.meals.find(x => x.id === id);
-      if (m && m.date === todayKey()) st.mange = Math.max(0, st.mange - (m.kcal || 0));
+    function delMeal(id) {
       st.meals = st.meals.filter(x => x.id !== id);
-      save();
+      persist();
+      renderMeals();
+      renderJour();
+      renderProteinStatus();
     }
-    function renderMeals(){
+    function renderMeals() {
       const d = journalDate.value || todayKey();
       const dayMeals = st.meals.filter(m => m.date === d);
-      const sumK = dayMeals.reduce((s,m)=>s+(m.kcal||0),0);
-      const sumP = dayMeals.reduce((s,m)=>s+(m.prot||0),0);
-      journalSum.textContent = `${sumK} kcal · ${sumP}g prot`;
+      const totals = getDayTotals(d);
+      journalSum.textContent = `${totals.kcal} kcal · ${totals.prot}g prot`;
       mealList.innerHTML = dayMeals.length
-        ? dayMeals.map(m=>`<div class="ex-row"><span>${m.name}</span><span class="row"><span class="ex-meta">${m.kcal} kcal · ${m.prot}g</span><button class="small ghost" onclick="delMeal(${m.id})">×</button></span></div>`).join('')
+        ? dayMeals.map(m => `<div class="ex-row"><span>${m.name}</span><span class="row"><span class="ex-meta">${m.kcal} kcal · ${m.prot}g</span><button class="small ghost" onclick="delMeal(${m.id})">×</button></span></div>`).join('')
         : '<p class="ex-meta">Aucun repas noté ce jour.</p>';
     }
 
-    function addIngredient(){
+    function addIngredient() {
       const v = newIngInp.value.trim();
       if (!v) return;
       if (!st.ings.includes(v)) st.ings.unshift(v);
       if (!st.sel.includes(v)) st.sel.push(v);
       newIngInp.value = '';
-      save();
+      persist();
+      renderIngChips();
+      renderRecipeMatches();
     }
-    function toggleI(i){
+    function toggleI(i) {
       const idx = st.sel.indexOf(i);
-      if (idx >= 0) st.sel.splice(idx,1); else st.sel.push(i);
-      save();
+      if (idx >= 0) st.sel.splice(idx, 1); else st.sel.push(i);
+      persist();
+      renderIngChips();
+      renderRecipeMatches();
     }
-    function getSearchTokens(){
+    function renderIngChips() {
+      ingChips.innerHTML = st.ings.map(i => `<span class="chip ${st.sel.includes(i) ? 'active' : ''}" onclick="toggleI('${i.replace(/'/g, "\\'")}')">${i}</span>`).join('');
+    }
+    function getSearchTokens() {
       const q = (recipeSearch.value || '').toLowerCase().split(/[\s,]+/).filter(Boolean);
       return [...new Set([...q, ...st.sel.map(x => x.toLowerCase())])];
     }
-    function renderRecipeMatches(){
+    function renderRecipeMatches() {
       const tokens = getSearchTokens();
       const tag = recipeTag.value;
       const matches = RECIPE_BANK.filter(r => {
@@ -640,37 +787,38 @@
         </div>
       `).join('');
     }
-    function makeRecipe(){
+    function makeRecipe() {
       const base = st.sel.length ? st.sel : ['Skyr','Datte'];
       const q = recipeSearch.value.trim();
       const tool = cookTool.value;
-      const title = q ? `${q} (${tool})` : `${base.slice(0,2).join(' & ')} (${tool})`;
-      const rec = {
+      const title = q ? `${q} (${tool})` : `${base.slice(0, 2).join(' & ')} (${tool})`;
+      draftRecipe = {
         id: 'c_' + Date.now(), title, tool, tag: recipeTag.value, kcal: 380, prot: 30, ings: [...base],
         steps: `Préparer au ${tool} avec ${base.join(', ')}. ${socialUrl.value.trim() ? 'Ref: ' + socialUrl.value.trim() : ''}`
       };
-      st.draftRecipe = rec;
       recipeBox.innerHTML = `
-        <strong>${rec.title}</strong>
-        <p class="ex-meta" style="margin:6px 0">${rec.steps}</p>
+        <strong>${draftRecipe.title}</strong>
+        <p class="ex-meta" style="margin:6px 0">${draftRecipe.steps}</p>
         <div class="row">
           <button class="small" onclick="saveDraftFav()">Enregistrer en favori</button>
           <button class="small ghost" onclick="sendRecipeToJournal()">Ajouter au journal</button>
         </div>
       `;
     }
-    function saveRecipeFav(id){
+    function saveRecipeFav(id) {
       const r = RECIPE_BANK.find(x => x.id === id);
       if (!r || st.favorites.some(f => f.title === r.title)) return;
       st.favorites.unshift({ ...r, id: 'f_' + Date.now() });
-      save();
+      persist();
+      renderFavs();
     }
-    function saveDraftFav(){
-      if (!st.draftRecipe) return;
-      st.favorites.unshift({ ...st.draftRecipe, id: 'f_' + Date.now() });
-      save();
+    function saveDraftFav() {
+      if (!draftRecipe) return;
+      st.favorites.unshift({ ...draftRecipe, id: 'f_' + Date.now() });
+      persist();
+      renderFavs();
     }
-    function editFav(id){
+    function editFav(id) {
       const f = st.favorites.find(x => x.id === id);
       if (!f) return;
       const title = prompt('Modifier le titre :', f.title);
@@ -679,32 +827,27 @@
       if (steps === null) return;
       f.title = title.trim() || f.title;
       f.steps = steps.trim() || f.steps;
-      save();
+      persist();
+      renderFavs();
     }
-    function delFav(id){ st.favorites = st.favorites.filter(x => x.id !== id); save(); }
-    function sendRecipeToJournal(){
-      const r = st.draftRecipe || st.favorites[0];
+    function delFav(id) { st.favorites = st.favorites.filter(x => x.id !== id); persist(); renderFavs(); }
+    function sendRecipeToJournal() {
+      const r = draftRecipe || st.favorites[0];
       if (!r) return;
       mealPlat.value = r.title; mealKcal.value = r.kcal; mealProt.value = r.prot;
       addMeal();
     }
-    function renderFavs(){
-      favList.innerHTML = st.favorites.length ? st.favorites.map(f => `
-        <div class="ex-row">
-          <div><strong>${f.title}</strong><div class="ex-meta">${f.steps}</div></div>
-          <div class="row">
-            <button class="small ghost" onclick="editFav('${f.id}')">Modifier</button>
-            <button class="small ghost" onclick="delFav('${f.id}')">×</button>
-          </div>
-        </div>
-      `).join('') : '<p class="ex-meta">Aucune recette favorite.</p>';
+    function renderFavs() {
+      favList.innerHTML = st.favorites.length
+        ? st.favorites.map(f => `<div class="ex-row"><div><strong>${f.title}</strong><div class="ex-meta">${f.steps}</div></div><div class="row"><button class="small ghost" onclick="editFav('${f.id}')">Modifier</button><button class="small ghost" onclick="delFav('${f.id}')">×</button></div></div>`).join('')
+        : '<p class="ex-meta">Aucune recette favorite.</p>';
     }
 
-    function genSession(){
+    function genSession() {
       st.activeCustomSession = null;
       const zone = wZone.value;
       const dur = +wDur.value;
-      const eqKey = ({'Aucun':'aucun','Élastiques':'elastiques','Haltères':'halteres','Poids / Kettlebell':'poids'})[wEq.value] || 'aucun';
+      const eqKey = ({ 'Aucun':'aucun','Élastiques':'elastiques','Haltères':'halteres','Poids / Kettlebell':'poids' })[wEq.value] || 'aucun';
       const intensity = wInt.value;
       const fmt = wFmt.value;
       const base = (EXERCISE_BANK[zone]?.[eqKey]) || EXERCISE_BANK['Corps entier'].aucun;
@@ -717,35 +860,41 @@
         return [n, spec.replace(num[1], adj)];
       });
       sessionMeta.textContent = `${zone} · ${dur} min · ${wEq.value} · ${fmt.toUpperCase()} · ${rounds} tours`;
-      exList.innerHTML = list.map(([n,m])=>`<div class="ex-row"><span>${n}</span><span class="ex-meta">${m}</span></div>`).join('');
+      exList.innerHTML = list.map(([n, m]) => `<div class="ex-row"><span>${n}</span><span class="ex-meta">${m}</span></div>`).join('');
     }
-    function addCustomEx(){
+    function addCustomEx() {
       const name = customExName.value.trim();
       const spec = customExSpec.value.trim() || '3×12';
       if (!name) return;
       st.customWorkout.push({ id: Date.now(), name, spec });
       customExName.value = customExSpec.value = '';
-      save();
+      persist();
+      renderCustomEx();
     }
-    function loadCustomAsSession(){
+    function renderCustomEx() {
+      customExList.innerHTML = st.customWorkout.map(x => `<div class="ex-row"><span>${x.name}</span><span class="ex-meta">${x.spec}</span></div>`).join('');
+    }
+    function loadCustomAsSession() {
       if (!st.customWorkout.length) return;
+      const title = customTitle.value.trim() || 'Séance personnalisée';
       st.activeCustomSession = st.customWorkout.map(x => [x.name, x.spec]);
-      sessionMeta.textContent = `Séance personnalisée (${st.customWorkout.length} exercices)`;
-      exList.innerHTML = st.activeCustomSession.map(([n,m])=>`<div class="ex-row"><span>${n}</span><span class="ex-meta">${m}</span></div>`).join('');
+      sessionMeta.textContent = `${title} (${st.customWorkout.length} exercices)`;
+      exList.innerHTML = st.activeCustomSession.map(([n, m]) => `<div class="ex-row"><span>${n}</span><span class="ex-meta">${m}</span></div>`).join('');
     }
-    function clearCustomEx(){ st.customWorkout = []; st.activeCustomSession = null; save(); }
-    function finishSession(){ st.sport += Math.round(+wDur.value * 6.5); save(); }
-    function saveSteps(){ st.steps = +stepsInp.value || 0; save(); }
-    async function pasteSteps(){
+    function clearCustomEx() { st.customWorkout = []; st.activeCustomSession = null; persist(); renderCustomEx(); }
+    function finishSession() { st.sport += Math.round(+wDur.value * 6.5); persist(); renderJour(); }
+    function saveSteps() { st.steps = Math.max(0, +stepsInp.value || 0); persist(); renderSportSteps(); }
+    async function pasteSteps() {
       try {
         const txt = await navigator.clipboard.readText();
-        const n = parseInt(txt.replace(/[^\d]/g,''), 10);
-        if (!isNaN(n)) { st.steps = n; save(); }
+        const n = parseInt(txt.replace(/[^\d]/g, ''), 10);
+        if (!isNaN(n)) { st.steps = n; persist(); renderSportSteps(); }
       } catch {}
     }
+    function renderSportSteps() { stepsTxt.textContent = `${st.steps} / 10 000 pas`; }
 
     let breathTimer = null, breathPhase = 0;
-    function toggleBreath(){
+    function toggleBreath() {
       const btn = document.getElementById('breathBtn');
       const circle = document.getElementById('breathCircle');
       if (breathTimer) {
@@ -763,67 +912,77 @@
       };
       run();
     }
-    function newChallenge(){ challengeTxt.textContent = CHALLENGES[Math.floor(Math.random()*CHALLENGES.length)]; }
+    function newChallenge() { challengeTxt.textContent = CHALLENGES[Math.floor(Math.random() * CHALLENGES.length)]; }
     const groundItems = ['Vue 1','Vue 2','Vue 3','Vue 4','Vue 5','Toucher 1','Toucher 2','Toucher 3','Son 1','Son 2','Odeur 1','Goût 1'];
     let groundChecked = [];
-    function renderGround(){
-      groundChips.innerHTML = groundItems.map(g => `<span class="chip ${groundChecked.includes(g)?'active':''}" onclick="toggleGround('${g}')">${g}</span>`).join('');
+    function renderGround() {
+      groundChips.innerHTML = groundItems.map(g => `<span class="chip ${groundChecked.includes(g) ? 'active' : ''}" onclick="toggleGround('${g}')">${g}</span>`).join('');
     }
-    function toggleGround(g){ groundChecked.includes(g) ? groundChecked = groundChecked.filter(x=>x!==g) : groundChecked.push(g); renderGround(); }
-    function resetGround(){ groundChecked = []; renderGround(); }
+    function toggleGround(g) { groundChecked.includes(g) ? groundChecked = groundChecked.filter(x => x !== g) : groundChecked.push(g); renderGround(); }
+    function resetGround() { groundChecked = []; renderGround(); }
 
-    function saveWeight(){
+    function saveWeight() {
       const kg = +wInp.value; if (!kg) return;
       const d = todayKey();
       const idx = st.weights.findIndex(w => w.date === d);
       if (idx >= 0) st.weights[idx].kg = kg; else st.weights.push({ date: d, kg });
-      st.weights.sort((a,b) => a.date.localeCompare(b.date));
+      st.weights.sort((a, b) => a.date.localeCompare(b.date));
       if (!st.protProfile.weight) st.protProfile.weight = kg;
-      wInp.value = ''; save();
+      wInp.value = '';
+      persist();
+      renderWeights();
+      renderProteinStatus();
     }
-    function closeDay(){
-      upsertDailyLog();
-      st.mange = 0; st.sport = 0; st.eau = 0; st.steps = 0;
-      localStorage.setItem('pulse_tonus', JSON.stringify(st));
-      render();
+    function renderWeights() {
+      wHist.textContent = st.weights.length
+        ? 'Derniers : ' + st.weights.slice(-4).reverse().map(w => `${w.kg} kg (${fmtDate(w.date)})`).join(' · ')
+        : 'Aucune pesée.';
     }
 
-    function syncCondition(){
+    function closeDay() {
+      persist();
+      st.sport = 0; st.eau = 0; st.steps = 0;
+      persist();
+      renderJour();
+      renderSportSteps();
+    }
+
+    function syncCondition() {
       st.condition = {
-        energy: +cEnergy.value,
-        sleep: +cSleep.value,
-        hunger: +cHunger.value,
-        sore: +cSore.value,
-        phase: cPhase.value
+        energy: +cEnergy.value, sleep: +cSleep.value, hunger: +cHunger.value,
+        sore: +cSore.value, phase: cPhase.value
       };
       lblEnergy.textContent = st.condition.energy;
       lblSleep.textContent = st.condition.sleep;
       lblHunger.textContent = st.condition.hunger;
       lblSore.textContent = st.condition.sore;
-      localStorage.setItem('pulse_tonus', JSON.stringify(st));
+      persist();
     }
-    function localCutAdvice(question){
+    function localCutAdvice(question) {
       const c = st.condition;
       const curP = getTodayProt();
       const targetP = getProtTarget();
       const lines = [];
-      if (c.sleep <= 5 || c.energy <= 4) {
-        lines.push('Priorité récupération : garde tes protéines, évite d’aggraver le déficit et privilégie une marche douce.');
-      } else if (c.phase === 'rétention d\'eau / pré-règles') {
-        lines.push('Ne juge pas ta sèche sur la balance aujourd’hui : eau, sel, fibres et régularité.');
-      } else if (c.phase === 'plateau poids') {
-        lines.push('Plateau : regarde la moyenne 14 jours, la précision des portions et les pas.');
-      } else {
-        lines.push('Fenêtre sèche favorable : déficit propre et protéines régulières.');
-      }
+      if (c.sleep <= 5 || c.energy <= 4) lines.push('Priorité récupération : garde tes protéines, évite d’aggraver le déficit et privilégie une marche douce.');
+      else if (c.phase === "rétention d'eau / pré-règles") lines.push('Ne juge pas ta sèche sur la balance aujourd’hui : eau, sel, fibres et régularité.');
+      else if (c.phase === 'plateau poids') lines.push('Plateau : regarde la moyenne 14 jours, la précision des portions et les pas.');
+      else lines.push('Fenêtre sèche favorable : déficit propre et protéines régulières.');
       if (targetP && curP < targetP) lines.push(`Il te manque environ ${targetP - curP}g de protéines pour ta cible sèche (${targetP}g).`);
       if (c.hunger >= 7) lines.push('Faim haute : ajoute du volume sans gluten (légumes, bouillon, skyr/œufs).');
       if (c.sore >= 7) lines.push('Courbatures marquées : mobilité ou haut du corps léger.');
       return `${lines.join(' ')} (${question})`;
     }
-    function pushChat(role, text){ st.chat.push({ role, text }); save(); }
-    function quickAsk(q){ cInp.value = q; sendCoach(); }
-    function dailyCheckinCoach(){
+    function pushChat(role, text) {
+      st.chat.push({ role, text });
+      persist();
+      renderChat();
+    }
+    function renderChat() {
+      chatBox.innerHTML = st.chat.slice(-24).map(m => `<div class="msg ${m.role}">${m.text}</div>`).join('');
+      if (activeTab === 'coach') chatBox.scrollTop = chatBox.scrollHeight;
+    }
+    function quickAsk(q) { cInp.value = q; sendCoach(); }
+    function dailyCheckinCoach() {
       const c = st.condition;
       const summary = `${todayKey()} · Énergie ${c.energy}/10, Sommeil ${c.sleep}/10, Faim ${c.hunger}/10, Courbatures ${c.sore}/10, ${c.phase}`;
       st.checkins.unshift(summary);
@@ -831,7 +990,7 @@
       cInp.value = `Brief sèche du jour : ${summary}`;
       sendCoach();
     }
-    async function sendCoach(){
+    async function sendCoach() {
       const q = cInp.value.trim(); if (!q) return;
       cInp.value = '';
       syncCondition();
@@ -839,21 +998,19 @@
       const c = st.condition;
       const curP = getTodayProt();
       const targetP = getProtTarget();
-      const lastW = st.weights.length ? st.weights[st.weights.length-1].kg + ' kg' : 'n/c';
-      const historyCtx = st.checkins.slice(0, 3).join(' | ');
-      const ctx = `Sèche. Poids: ${lastW}. Cible kcal: ${st.goal}, mangé: ${st.mange}, protéines: ${curP}/${targetP || '?'}g, sport: ${st.sport}, eau: ${st.eau}, pas: ${st.steps}. État: énergie ${c.energy}/10, sommeil ${c.sleep}/10, faim ${c.hunger}/10, courbatures ${c.sore}/10, contexte: ${c.phase}. Historique: ${historyCtx}.`;
+      const curK = getTodayKcal();
+      const lastW = st.weights.length ? st.weights[st.weights.length - 1].kg + ' kg' : 'n/c';
+      const ctx = `Sèche. Poids: ${lastW}. Cible kcal: ${st.goal}, mangé: ${curK}, protéines: ${curP}/${targetP || '?'}g, sport: ${st.sport}, eau: ${st.eau}, pas: ${st.steps}. État: énergie ${c.energy}/10, sommeil ${c.sleep}/10, faim ${c.hunger}/10, courbatures ${c.sore}/10, contexte: ${c.phase}.`;
       if (!st.apiKey) {
         pushChat('bot', localCutAdvice(q));
         return;
       }
       try {
-        const res = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=${encodeURIComponent(st.apiKey)}`, {
-          method: 'POST', headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({ contents: [{ parts: [{ text: `Tu es Sora, coach de sèche quotidien bienveillant et pragmatique (100% sans gluten). Réponds court, actionnable et adapté à l'état physique. ${ctx} Message : ${q}` }] }] })
-        });
-        const data = await res.json();
-        pushChat('bot', data?.candidates?.[0]?.content?.parts?.[0]?.text?.trim() || localCutAdvice(q));
-      } catch { pushChat('bot', localCutAdvice(q)); }
+        const txt = await callGemini(`Tu es Sora, coach de sèche quotidien bienveillant et pragmatique (100% sans gluten). Réponds court, actionnable et adapté à l'état physique. ${ctx} Message : ${q}`);
+        pushChat('bot', txt || localCutAdvice(q));
+      } catch {
+        pushChat('bot', localCutAdvice(q));
+      }
     }
 
     function drawLineChart(svgEl, points, color, refYVal, refMax) {
@@ -863,34 +1020,35 @@
       const minV = Math.min(...vals, refYVal ?? Infinity);
       const maxV = Math.max(...vals, refMax ?? -Infinity);
       const span = Math.max(1, maxV - minV);
-      const toX = i => points.length === 1 ? W/2 : padX + (i/(points.length-1))*(W-padX*2);
-      const toY = v => H - padY - ((v-minV)/span)*(H-padY*2);
-      const refLine = (typeof refYVal === 'number' && isFinite(refYVal)) ? `<line x1="${padX}" y1="${toY(refYVal)}" x2="${W-padX}" y2="${toY(refYVal)}" stroke="#6c6963" stroke-dasharray="4 4" stroke-width="1.5"/>` : '';
-      const coords = points.map((p,i)=>`${toX(i).toFixed(1)},${toY(p.v).toFixed(1)}`);
-      const dots = points.map((p,i)=>`<circle cx="${toX(i).toFixed(1)}" cy="${toY(p.v).toFixed(1)}" r="4" fill="${color}"/>`).join('');
-      const labels = [0, Math.floor((points.length-1)/2), points.length-1].filter((v,i,a)=>a.indexOf(v)===i)
-        .map(i=>`<text x="${toX(i).toFixed(1)}" y="${H-4}" text-anchor="middle" fill="#6c6963" font-size="11">${fmtDate(points[i].date)}</text>`).join('');
+      const toX = i => points.length === 1 ? W / 2 : padX + (i / (points.length - 1)) * (W - padX * 2);
+      const toY = v => H - padY - ((v - minV) / span) * (H - padY * 2);
+      const refLine = (typeof refYVal === 'number' && isFinite(refYVal)) ? `<line x1="${padX}" y1="${toY(refYVal)}" x2="${W - padX}" y2="${toY(refYVal)}" stroke="#6c6963" stroke-dasharray="4 4" stroke-width="1.5"/>` : '';
+      const coords = points.map((p, i) => `${toX(i).toFixed(1)},${toY(p.v).toFixed(1)}`);
+      const dots = points.map((p, i) => `<circle cx="${toX(i).toFixed(1)}" cy="${toY(p.v).toFixed(1)}" r="4" fill="${color}"/>`).join('');
+      const labels = [0, Math.floor((points.length - 1) / 2), points.length - 1].filter((v, i, a) => a.indexOf(v) === i)
+        .map(i => `<text x="${toX(i).toFixed(1)}" y="${H - 4}" text-anchor="middle" fill="#6c6963" font-size="11">${fmtDate(points[i].date)}</text>`).join('');
       svgEl.innerHTML = `${refLine}<polyline fill="none" stroke="${color}" stroke-width="3" stroke-linecap="round" points="${coords.join(' ')}"/>${dots}${labels}`;
     }
-    function renderEvol(){
+    function renderEvol() {
       const days = +evolRange.value || 30;
-      const cutoff = new Date(Date.now() - days*86400000).toISOString().slice(0,10);
-      const wList = st.weights.filter(w => days === 999 || w.date >= cutoff);
-      const dList = st.dailyLogs.filter(d => days === 999 || d.date >= cutoff);
-      deltaStart.textContent = st.weights.length >= 2 ? ((st.weights[st.weights.length-1].kg - st.weights[0].kg > 0 ? '+' : '') + (st.weights[st.weights.length-1].kg - st.weights[0].kg).toFixed(1) + ' kg') : '—';
-      avgKcal.textContent = dList.length ? Math.round(dList.reduce((s,x)=>s+x.kcal,0)/dList.length) : '—';
-      avgSteps.textContent = dList.length ? Math.round(dList.reduce((s,x)=>s+x.steps,0)/dList.length) : '—';
-      drawLineChart(document.getElementById('weightChart'), wList.map(w=>({date:w.date,v:w.kg})), '#171716');
-      drawLineChart(document.getElementById('kcalChart'), dList.map(d=>({date:d.date,v:d.kcal})), '#7b9e89', st.goal, st.goal+200);
-      evolHistory.innerHTML = [...st.weights].reverse().slice(0,8).map(w=>`<div class="ex-row"><span>${fmtDate(w.date)}</span><strong>${w.kg} kg</strong></div>`).join('');
+      const cutoff = new Date(Date.now() - days * 86400000);
+      const cutStr = `${cutoff.getFullYear()}-${String(cutoff.getMonth()+1).padStart(2,'0')}-${String(cutoff.getDate()).padStart(2,'0')}`;
+      const wList = st.weights.filter(w => days === 999 || w.date >= cutStr);
+      const dList = st.dailyLogs.filter(d => days === 999 || d.date >= cutStr);
+      deltaStart.textContent = st.weights.length >= 2 ? ((st.weights[st.weights.length - 1].kg - st.weights[0].kg > 0 ? '+' : '') + (st.weights[st.weights.length - 1].kg - st.weights[0].kg).toFixed(1) + ' kg') : '—';
+      avgKcal.textContent = dList.length ? Math.round(dList.reduce((s, x) => s + x.kcal, 0) / dList.length) : '—';
+      avgSteps.textContent = dList.length ? Math.round(dList.reduce((s, x) => s + x.steps, 0) / dList.length) : '—';
+      drawLineChart(document.getElementById('weightChart'), wList.map(w => ({ date: w.date, v: w.kg })), '#171716');
+      drawLineChart(document.getElementById('kcalChart'), dList.map(d => ({ date: d.date, v: d.kcal })), '#7b9e89', st.goal, st.goal + 200);
+      evolHistory.innerHTML = [...st.weights].reverse().slice(0, 8).map(w => `<div class="ex-row"><span>${fmtDate(w.date)}</span><strong>${w.kg} kg</strong></div>`).join('');
     }
-    function exportData(){
+    function exportData() {
       const blob = new Blob([JSON.stringify({ ...st, apiKey: '' }, null, 2)], { type: 'application/json' });
       const url = URL.createObjectURL(blob); const a = document.createElement('a');
       a.href = url; a.download = `pulse-${todayKey()}.json`; a.click(); URL.revokeObjectURL(url);
       evolNote.textContent = 'Export JSON téléchargé.';
     }
-    function importData(){
+    function importData() {
       const f = importInput.files?.[0]; if (!f) return;
       const r = new FileReader();
       r.onload = () => {
@@ -900,56 +1058,65 @@
           if (Array.isArray(d.dailyLogs)) st.dailyLogs = d.dailyLogs;
           if (Array.isArray(d.meals)) st.meals = d.meals;
           if (Array.isArray(d.favorites)) st.favorites = d.favorites;
-          save(); renderEvol(); evolNote.textContent = 'Import réussi.';
+          persist(); renderEvol(); renderJour(); renderMeals(); evolNote.textContent = 'Import réussi.';
         } catch { evolNote.textContent = 'JSON invalide.'; }
       };
       r.readAsText(f);
     }
 
     const pad = document.getElementById('moodPad');
-    function moveOrb(e){
+    function moveOrb(e) {
       const r = pad.getBoundingClientRect(); const pt = e.touches ? e.touches[0] : e;
       st.mood = {
-        x: Math.max(8, Math.min(92, ((pt.clientX-r.left)/r.width)*100)),
-        y: Math.max(12, Math.min(88, ((pt.clientY-r.top)/r.height)*100))
+        x: Math.max(8, Math.min(92, ((pt.clientX - r.left) / r.width) * 100)),
+        y: Math.max(12, Math.min(88, ((pt.clientY - r.top) / r.height) * 100))
       };
-      pad.style.setProperty('--px', st.mood.x+'%'); pad.style.setProperty('--py', st.mood.y+'%');
+      pad.style.setProperty('--px', st.mood.x + '%'); pad.style.setProperty('--py', st.mood.y + '%');
+      persist();
     }
-    pad.addEventListener('pointermove', e => { if (e.buttons || e.pointerType==='touch') moveOrb(e); });
+    pad.addEventListener('pointermove', e => { if (e.buttons || e.pointerType === 'touch') moveOrb(e); });
     pad.addEventListener('pointerdown', moveOrb);
 
-    function render(){
-      const [r,g] = THEMES[st.t % THEMES.length];
-      document.documentElement.style.setProperty('--accent', r); document.documentElement.style.setProperty('--green', g);
-      mangeVal.textContent = st.mange; sportVal.textContent = st.sport; goalKcal.textContent = st.goal;
-      const diff = st.mange - st.sport - st.goal; deficitVal.textContent = (diff<=0?diff:'+'+diff);
-      arcFill.style.strokeDashoffset = 296 * (1 - Math.min(1, st.mange / Math.max(1, st.goal)));
-      eauVal.textContent = st.eau; stepsTxt.textContent = `${st.steps} / 10 000 pas`;
-      pad.style.setProperty('--px', st.mood.x+'%'); pad.style.setProperty('--py', st.mood.y+'%');
+    function renderJour() {
+      const curK = getTodayKcal();
+      mangeVal.textContent = curK;
+      sportVal.textContent = st.sport;
+      goalKcal.textContent = st.goal;
+      const diff = curK - st.sport - st.goal;
+      deficitVal.textContent = (diff <= 0 ? diff : '+' + diff);
+      arcFill.style.strokeDashoffset = 296 * (1 - Math.min(1, curK / Math.max(1, st.goal)));
+      eauVal.textContent = st.eau;
+    }
+
+    function initApp() {
+      applyTheme();
       if (!journalDate.value) journalDate.value = todayKey();
       if (!mealDate.value) mealDate.value = todayKey();
       if (st.apiKey && !apiKeyInp.value) apiKeyInp.value = st.apiKey;
       if (st.protProfile.weight) protWeightInp.value = st.protProfile.weight;
       protFactorSel.value = String(st.protProfile.factor || 2.0);
       goalKcalInp.value = st.goal;
-      renderProteinStatus();
       cEnergy.value = st.condition.energy; cSleep.value = st.condition.sleep;
       cHunger.value = st.condition.hunger; cSore.value = st.condition.sore; cPhase.value = st.condition.phase;
       lblEnergy.textContent = st.condition.energy; lblSleep.textContent = st.condition.sleep;
       lblHunger.textContent = st.condition.hunger; lblSore.textContent = st.condition.sore;
+      pad.style.setProperty('--px', st.mood.x + '%'); pad.style.setProperty('--py', st.mood.y + '%');
+      renderJour();
+      renderSportSteps();
       renderMeals();
-      ingChips.innerHTML = st.ings.map(i => `<span class="chip ${st.sel.includes(i)?'active':''}" onclick="toggleI('${i.replace(/'/g,"\\'")}')">${i}</span>`).join('');
-      renderRecipeMatches(); renderFavs();
-      customExList.innerHTML = st.customWorkout.map(x => `<div class="ex-row"><span>${x.name}</span><span class="ex-meta">${x.spec}</span></div>`).join('');
-      wHist.textContent = st.weights.length ? 'Derniers : ' + st.weights.slice(-4).reverse().map(w=>`${w.kg} kg (${fmtDate(w.date)})`).join(' · ') : 'Aucune pesée.';
-      chatBox.innerHTML = st.chat.slice(-24).map(m => `<div class="msg ${m.role}">${m.text}</div>`).join('');
-      chatBox.scrollTop = chatBox.scrollHeight;
+      renderIngChips();
+      renderRecipeMatches();
+      renderFavs();
+      genSession();
+      renderCustomEx();
+      renderWeights();
+      renderProteinStatus();
       renderGround();
+      renderChat();
+      persist();
     }
 
-    upsertDailyLog();
-    genSession();
-    render();
+    initApp();
   </script>
 </body>
 </html>
