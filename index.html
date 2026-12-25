@@ -3,45 +3,285 @@
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
   <title>Pulse</title>
   <style>
+    :root {
+      --bg1: #e8efe9;
+      --bg2: #f4eef7;
+      --accent: #7b9e89;
+      --ink: #16181a;
+      --muted: rgba(22, 24, 26, 0.65);
+      --glass: rgba(255, 255, 255, 0.68);
+      --border: rgba(255, 255, 255, 0.82);
+    }
+    * { box-sizing: border-box; }
     body {
       margin: 0;
-      font-family: -apple-system, BlinkMacSystemFont, sans-serif;
-      background: linear-gradient(160deg, #e7efe9, #f4eef6);
+      font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", sans-serif;
+      color: var(--ink);
+      background: radial-gradient(circle at 15% 15%, var(--bg1), transparent 55%),
+                  radial-gradient(circle at 85% 85%, var(--bg2), transparent 55%),
+                  #eef1f3;
       min-height: 100vh;
-      display: grid;
-      place-items: center;
-      padding: 24px;
+      padding: 20px 16px 96px;
     }
-    .card {
-      width: 100%;
-      max-width: 420px;
-      background: rgba(255, 255, 255, 0.72);
-      backdrop-filter: blur(20px);
-      border: 1px solid rgba(255, 255, 255, 0.8);
-      border-radius: 28px;
-      padding: 24px;
+    .app { max-width: 560px; margin: 0 auto; display: grid; gap: 14px; }
+    .glass {
+      background: var(--glass);
+      backdrop-filter: blur(22px);
+      -webkit-backdrop-filter: blur(22px);
+      border: 1px solid var(--border);
+      border-radius: 26px;
+      padding: 18px;
+      box-shadow: 0 12px 30px rgba(0, 0, 0, 0.05);
     }
-    h1 { margin: 0 0 8px; font-size: 28px; }
-    p { margin: 0 0 16px; opacity: 0.8; }
+    .row { display: flex; justify-content: space-between; align-items: center; gap: 10px; }
+    h1 { margin: 0; font-size: 26px; letter-spacing: -0.02em; }
+    h2 { margin: 0 0 10px; font-size: 16px; }
+    .sub { color: var(--muted); font-size: 13px; margin: 4px 0 0; }
+    .pill {
+      font-size: 12px; padding: 6px 10px; border-radius: 999px;
+      background: rgba(255,255,255,0.75); border: 1px solid var(--border);
+    }
+    .grid2 { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+    .bar { height: 10px; border-radius: 999px; background: rgba(0,0,0,0.08); overflow: hidden; margin-top: 8px; }
+    .bar > i { display: block; height: 100%; background: var(--accent); border-radius: 999px; transition: width 0.25s; }
+    label { display: block; font-size: 12px; color: var(--muted); margin-top: 8px; }
+    input, select, textarea {
+      width: 100%; margin-top: 4px; padding: 10px 12px; border-radius: 14px;
+      border: 1px solid rgba(0,0,0,0.1); background: rgba(255,255,255,0.85);
+      font-family: inherit; font-size: 14px; color: var(--ink);
+    }
+    input[type="range"] { padding: 0; accent-color: var(--accent); }
     button {
-      width: 100%;
-      padding: 14px;
-      border: 0;
-      border-radius: 999px;
-      background: #141416;
-      color: #fff;
-      font-size: 16px;
-      cursor: pointer;
+      border: 0; border-radius: 999px; padding: 11px 16px; font-size: 14px;
+      font-weight: 600; cursor: pointer; background: var(--ink); color: #fff;
     }
+    button.ghost { background: rgba(255,255,255,0.75); color: var(--ink); border: 1px solid var(--border); }
+    .chips { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 6px; }
+    .chip {
+      padding: 6px 10px; border-radius: 999px; font-size: 12px; cursor: pointer;
+      background: rgba(255,255,255,0.65); border: 1px solid rgba(0,0,0,0.08);
+    }
+    .chip.active { background: var(--accent); color: #fff; border-color: transparent; }
+    .nav {
+      position: fixed; left: 50%; bottom: 14px; transform: translateX(-50%);
+      display: flex; gap: 6px; padding: 6px; border-radius: 999px;
+      background: rgba(22, 24, 26, 0.86); backdrop-filter: blur(16px);
+      z-index: 20;
+    }
+    .nav button { background: transparent; color: rgba(255,255,255,0.72); padding: 9px 13px; font-size: 12px; }
+    .nav button.active { background: #fff; color: var(--ink); }
+    .hidden { display: none; }
+    .log-item { padding: 8px 0; border-bottom: 1px solid rgba(0,0,0,0.07); font-size: 13px; }
+    .log-item:last-child { border-bottom: 0; }
   </style>
 </head>
 <body>
-  <div class="card">
-    <h1>Pulse</h1>
-    <p>Sans gluten · Light</p>
-    <button onclick="alert('Pulse est bien en ligne !')">Tester</button>
+  <div class="app">
+    <div class="glass">
+      <div class="row">
+        <div>
+          <h1>Pulse</h1>
+          <p class="sub" id="themeLabel">100 % sans gluten · Option light</p>
+        </div>
+        <button class="ghost" onclick="cycleTheme()">Thème</button>
+      </div>
+    </div>
+
+    <!-- ONGLET 1 : DASHBOARD -->
+    <section id="tab-home" class="glass">
+      <h2>Aujourd’hui</h2>
+      <div class="grid2">
+        <div>
+          <div class="sub">Calories (objectif light)</div>
+          <div><strong id="calVal">0</strong> / <span id="calGoal">1750</span> kcal</div>
+          <div class="bar"><i id="calBar" style="width:0%"></i></div>
+        </div>
+        <div>
+          <div class="sub">Eau</div>
+          <div><strong id="waterVal">0</strong> / 2.5 L</div>
+          <div class="row" style="margin-top:8px">
+            <button class="ghost" onclick="addWater(0.25)">+25 cl</button>
+            <button class="ghost" onclick="addWater(0.5)">+50 cl</button>
+          </div>
+        </div>
+      </div>
+      <div class="chips" style="margin-top:12px">
+        <span class="pill" id="protPill">Prot : 0g</span>
+        <span class="pill" id="carbPill">Gluc : 0g</span>
+        <span class="pill" id="fatPill">Lip : 0g</span>
+      </div>
+
+      <h2 style="margin-top:16px">Ajout repas rapide (light & SG)</h2>
+      <div class="grid2">
+        <input id="mealName" placeholder="Ex. Bowl poulet & patate douce" />
+        <input id="mealKcal" type="number" placeholder="Kcal (ex. 420)" />
+      </div>
+      <div class="grid2">
+        <input id="mealProt" type="number" placeholder="Protéines (g)" />
+        <button onclick="addMeal()">Ajouter</button>
+      </div>
+      <div id="mealLog" style="margin-top:10px"></div>
+    </section>
+
+    <!-- ONGLET 2 : SPORT & CHECK-IN -->
+    <section id="tab-fit" class="glass hidden">
+      <h2>Pas (Apple Santé via Raccourcis)</h2>
+      <div class="row">
+        <input id="stepsInput" type="number" placeholder="Colle tes pas du jour (ex. 9500)" />
+        <button onclick="saveSteps()">OK</button>
+      </div>
+      <p class="sub" id="stepsStatus">Objectif : 10 000 pas</p>
+
+      <h2 style="margin-top:16px">Check-in</h2>
+      <label>Énergie : <span id="vEnergy">7</span>/10</label>
+      <input type="range" min="1" max="10" value="7" id="sEnergy" oninput="syncSliders()" />
+      <label>Faim : <span id="vHunger">4</span>/10</label>
+      <input type="range" min="1" max="10" value="4" id="sHunger" oninput="syncSliders()" />
+      <label>Récupération : <span id="vRec">7</span>/10</label>
+      <input type="range" min="1" max="10" value="7" id="sRec" oninput="syncSliders()" />
+      <label>Humeur : <span id="vMood">8</span>/10</label>
+      <input type="range" min="1" max="10" value="8" id="sMood" oninput="syncSliders()" />
+
+      <h2 style="margin-top:16px">Séance adaptée</h2>
+      <button class="ghost" onclick="genWorkout()">Générer une séance</button>
+      <p class="sub" id="workoutOut" style="margin-top:8px">Clique pour adapter ta séance à ton énergie.</p>
+    </section>
+
+    <!-- ONGLET 3 : RECETTES SG & LIGHT -->
+    <section id="tab-recipes" class="glass hidden">
+      <h2>Générateur sans gluten & light</h2>
+      <div class="sub">Ingrédients de base</div>
+      <div class="chips" id="ingChips"></div>
+      <label>Mode de cuisson</label>
+      <select id="cookMode">
+        <option>Air Fryer</option>
+        <option>Four</option>
+        <option>Poêle</option>
+        <option>Micro-ondes</option>
+        <option>Sans cuisson</option>
+      </select>
+      <button style="margin-top:12px" onclick="genRecipe()">Proposer une idée light</button>
+      <div id="recipeOut" class="glass" style="margin-top:12px;padding:14px"></div>
+    </section>
+
+    <!-- ONGLET 4 : SORA -->
+    <section id="tab-sora" class="glass hidden">
+      <h2>Sora · Coach</h2>
+      <p class="sub">Réponses calibrées 100 % sans gluten et option light.</p>
+      <textarea id="soraPrompt" rows="3" placeholder="Ex. Idée dîner rapide après sport, ou comment gérer ma faim ce soir ?"></textarea>
+      <div class="row" style="margin-top:10px">
+        <button onclick="askSora()">Demander à Sora</button>
+        <button class="ghost" onclick="copySoraForGemini()">Copier prompt Gemini</button>
+      </div>
+      <div id="soraReply" class="glass" style="margin-top:12px;padding:14px"></div>
+    </section>
   </div>
+
+  <nav class="nav">
+    <button class="active" onclick="showTab('home', this)">Accueil</button>
+    <button onclick="showTab('fit', this)">Sport</button>
+    <button onclick="showTab('recipes', this)">Recettes</button>
+    <button onclick="showTab('sora', this)">Sora</button>
+  </nav>
+
+  <script>
+    const THEMES = [
+      { name: 'Sauge & Lilas', bg1: '#e4efe8', bg2: '#efe8f6', accent: '#6d947f' },
+      { name: 'Bleu glacier', bg1: '#e2eff7', bg2: '#eef2fa', accent: '#688fb5' },
+      { name: 'Rose poudré', bg1: '#f7e7ec', bg2: '#efe9f6', accent: '#b87d93' },
+      { name: 'Menthe douce', bg1: '#e1f2ec', bg2: '#f4f5e9', accent: '#5f9a88' },
+      { name: 'Lavande', bg1: '#ece8f8', bg2: '#f7ebf2', accent: '#8678b8' },
+      { name: 'Gris perle', bg1: '#e9ecef', bg2: '#f3f2f6', accent: '#6c727d' },
+      { name: 'Crème & Sauge', bg1: '#f5f0e6', bg2: '#e6efe9', accent: '#7b9282' }
+    ];
+    const INGREDIENTS = ['Avocat', 'Thon', 'Patate douce surgelée', 'Poulet', 'Bœuf 5%', 'Skyr', 'Œuf', 'Datte', 'Weetabix SG'];
+    const state = JSON.parse(localStorage.getItem('pulse_v1') || 'null') || {
+      themeIdx: new Date().getDay() % 7,
+      cal: 0, prot: 0, carb: 0, fat: 0, water: 0, steps: 0,
+      meals: [], selectedIng: ['Poulet', 'Patate douce surgelée']
+    };
+    function save() { localStorage.setItem('pulse_v1', JSON.stringify(state)); render(); }
+    function applyTheme() {
+      const t = THEMES[state.themeIdx % THEMES.length];
+      document.documentElement.style.setProperty('--bg1', t.bg1);
+      document.documentElement.style.setProperty('--bg2', t.bg2);
+      document.documentElement.style.setProperty('--accent', t.accent);
+      document.getElementById('themeLabel').textContent = `100 % SG · Light · ${t.name}`;
+    }
+    function cycleTheme() { state.themeIdx = (state.themeIdx + 1) % THEMES.length; save(); }
+    function showTab(id, btn) {
+      ['home','fit','recipes','sora'].forEach(t => document.getElementById('tab-' + t).classList.toggle('hidden', t !== id));
+      document.querySelectorAll('.nav button').forEach(b => b.classList.remove('active'));
+      btn.classList.add('active');
+    }
+    function addWater(v) { state.water = +(state.water + v).toFixed(2); save(); }
+    function addMeal() {
+      const name = document.getElementById('mealName').value.trim() || 'Repas SG';
+      const kcal = +document.getElementById('mealKcal').value || 300;
+      const prot = +document.getElementById('mealProt').value || 25;
+      state.cal += kcal; state.prot += prot;
+      state.meals.unshift({ name, kcal, prot });
+      document.getElementById('mealName').value = '';
+      document.getElementById('mealKcal').value = '';
+      document.getElementById('mealProt').value = '';
+      save();
+    }
+    function saveSteps() { state.steps = +document.getElementById('stepsInput').value || 0; save(); }
+    function syncSliders() {
+      vEnergy.textContent = sEnergy.value; vHunger.textContent = sHunger.value;
+      vRec.textContent = sRec.value; vMood.textContent = sMood.value;
+    }
+    function genWorkout() {
+      const e = +sEnergy.value, r = +sRec.value;
+      workoutOut.textContent = (e >= 7 && r >= 6)
+        ? 'Renfo bas du corps + fentes bulgares (4×10) + gainage 3×45s + marche rapide 20 min.'
+        : 'Mobilité douce + Pilates / abdos profonds (20 min) + marche 6 000–8 000 pas.';
+    }
+    function genRecipe() {
+      const mode = cookMode.value;
+      const picked = state.selectedIng.length ? state.selectedIng.join(' + ') : 'Skyr + Datte';
+      recipeOut.innerHTML = `<strong>${mode} · Version light</strong><p class="sub">Base : ${picked}. Ajoute épices, citron ou herbes fraîches, matière grasse limitée (spray ou 1 c.à.c.), sans gluten.</p>`;
+    }
+    function buildSoraPrompt() {
+      const q = soraPrompt.value.trim() || 'Conseil du jour';
+      return `Coach Sora (100% sans gluten, option light/déficit) : ${q}. Calories jour : ${state.cal}/1750, protéines : ${state.prot}g, eau : ${state.water}L, pas : ${state.steps}.`;
+    }
+    function askSora() {
+      const h = +sHunger.value;
+      const tip = h >= 7 ? 'Priorise un volume élevé en protéines + fibres (skyr, légumes, œufs) avant de toucher aux glucides.' : 'Reste sur une portion légère et rassasiante, sans surcharge de lipides.';
+      soraReply.innerHTML = `<strong>Sora</strong><p class="sub">${tip}</p><p class="sub">Contexte : ${state.cal} kcal · ${state.prot}g prot · ${state.steps} pas.</p>`;
+    }
+    function copySoraForGemini() {
+      navigator.clipboard?.writeText(buildSoraPrompt());
+      soraReply.innerHTML = '<strong>Prompt copié</strong><p class="sub">Colle-le directement dans Gemini pour une réponse longue.</p>';
+    }
+    function render() {
+      applyTheme();
+      calVal.textContent = state.cal;
+      calBar.style.width = Math.min(100, (state.cal / 1750) * 100) + '%';
+      waterVal.textContent = state.water;
+      protPill.textContent = `Prot : ${state.prot}g`;
+      carbPill.textContent = `Gluc : ${state.carb}g`;
+      fatPill.textContent = `Lip : ${state.fat}g`;
+      stepsStatus.textContent = `Enregistrés : ${state.steps} / 10 000 pas`;
+      mealLog.innerHTML = state.meals.slice(0, 5).map(m => `<div class="log-item"><strong>${m.name}</strong> · ${m.kcal} kcal · ${m.prot}g prot</div>`).join('');
+      ingChips.innerHTML = INGREDIENTS.map(ing => {
+        const active = state.selectedIng.includes(ing);
+        return `<span class="chip ${active ? 'active' : ''}" onclick="toggleIng('${ing.replace(/'/g, "\\'")}')">${ing}</span>`;
+      }).join('');
+    }
+    function toggleIng(ing) {
+      const i = state.selectedIng.indexOf(ing);
+      if (i >= 0) state.selectedIng.splice(i, 1); else state.selectedIng.push(ing);
+      save();
+    }
+    render();
+    genRecipe();
+  </script>
 </body>
 </html>
+
