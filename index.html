@@ -21,12 +21,11 @@
       background: var(--bg);
       color: var(--cream);
       font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", sans-serif;
-      padding: 18px 14px 104px;
+      padding: 18px 14px 112px;
     }
-    .wrap { max-width: 520px; margin: 0 auto; display: grid; gap: 14px; }
-    .top { display: flex; justify-content: space-between; align-items: flex-end; gap: 10px; }
+    .wrap { max-width: 560px; margin: 0 auto; display: grid; gap: 14px; }
+    .top { display: flex; justify-content: space-between; align-items: center; gap: 10px; }
     .brand { font-size: 26px; letter-spacing: 0.14em; font-weight: 500; margin: 0; }
-    .sub { color: rgba(244,239,230,0.62); font-size: 12px; margin: 3px 0 0; }
     .card {
       background: var(--cream);
       color: var(--ink);
@@ -38,34 +37,37 @@
     .card.sage { background: var(--green); }
     .card.dark { background: #1c1c1a; color: var(--cream); border: 1px solid rgba(255,255,255,0.1); }
     h2 { margin: 0 0 10px; font-size: 20px; font-weight: 600; }
+    h3 { margin: 14px 0 8px; font-size: 15px; font-weight: 600; }
     .grid3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; text-align: center; }
     .grid2 { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
-    .stat-num { font-size: 26px; font-weight: 600; }
-    .stat-lbl { font-size: 12px; color: rgba(244,239,230,0.65); }
+    .stat-num { font-size: 23px; font-weight: 600; }
+    .stat-lbl { font-size: 12px; opacity: 0.72; }
     input, select, textarea {
       width: 100%; border: 1px solid rgba(0,0,0,0.12); border-radius: 16px;
-      padding: 12px 13px; font-size: 14px; background: rgba(255,255,255,0.78); color: var(--ink);
+      padding: 11px 13px; font-size: 14px; background: rgba(255,255,255,0.82); color: var(--ink);
       font-family: inherit;
     }
     .card.dark input, .card.dark select, .card.dark textarea {
       background: #272724; color: var(--cream); border-color: rgba(255,255,255,0.14);
     }
+    input[type="range"] { padding: 0; accent-color: #171716; }
     button {
-      border: 0; border-radius: 16px; padding: 13px 16px; font-size: 14px; font-weight: 600;
+      border: 0; border-radius: 16px; padding: 12px 14px; font-size: 14px; font-weight: 600;
       cursor: pointer; background: #1b1b19; color: var(--cream);
     }
     button.light { background: var(--cream); color: var(--ink); }
     button.ghost { background: rgba(0,0,0,0.08); color: var(--ink); }
-    .row { display: flex; gap: 8px; align-items: center; }
+    button.small { padding: 7px 11px; font-size: 12px; border-radius: 999px; }
+    .row { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
     .ex-row {
-      display: flex; justify-content: space-between; align-items: center;
-      padding: 13px 0; border-bottom: 1px solid rgba(0,0,0,0.09); font-size: 15px;
+      display: flex; justify-content: space-between; align-items: center; gap: 8px;
+      padding: 11px 0; border-bottom: 1px solid rgba(0,0,0,0.09); font-size: 14px;
     }
     .ex-row:last-child { border-bottom: 0; }
     .ex-meta { color: var(--muted); font-size: 13px; }
     .preview { width: 100%; max-height: 220px; object-fit: cover; border-radius: 18px; margin-bottom: 10px; }
     .pad {
-      position: relative; height: 220px; border-radius: 24px; overflow: hidden;
+      position: relative; height: 210px; border-radius: 24px; overflow: hidden;
       background: radial-gradient(circle at var(--px, 50%) var(--py, 50%), rgba(255,244,248,0.95), rgba(84,54,68,0.65) 45%, #171416 85%);
       touch-action: none; user-select: none;
     }
@@ -75,40 +77,56 @@
     .p-left { left: 12px; top: 50%; transform: translateY(-50%); }
     .p-right { right: 12px; top: 50%; transform: translateY(-50%); }
     .orb {
-      position: absolute; width: 46px; height: 46px; border-radius: 999px;
-      left: calc(var(--px, 50%) - 23px); top: calc(var(--py, 50%) - 23px);
+      position: absolute; width: 44px; height: 44px; border-radius: 999px;
+      left: calc(var(--px, 50%) - 22px); top: calc(var(--py, 50%) - 22px);
       background: #fff; box-shadow: 0 0 28px rgba(255,255,255,0.9); pointer-events: none;
     }
     .chips { display: flex; flex-wrap: wrap; gap: 6px; margin: 8px 0; }
     .chip {
       padding: 6px 10px; border-radius: 999px; font-size: 12px; cursor: pointer;
-      background: rgba(0,0,0,0.07); color: var(--ink);
+      background: rgba(0,0,0,0.07); color: var(--ink); display: inline-flex; align-items: center; gap: 5px;
     }
     .chip.active { background: #1b1b19; color: var(--cream); }
+    .recipe-box { background: rgba(255,255,255,0.72); border-radius: 20px; padding: 14px; margin-top: 10px; }
+    .checkin-box { background: rgba(0,0,0,0.05); border-radius: 20px; padding: 14px; margin-bottom: 10px; }
+    .chat-box { display: grid; gap: 8px; max-height: 310px; overflow: auto; margin: 10px 0; }
+    .msg { padding: 11px 14px; border-radius: 18px; font-size: 14px; line-height: 1.45; white-space: pre-line; }
+    .msg.user { background: #1b1b19; color: var(--cream); justify-self: end; max-width: 85%; }
+    .msg.bot { background: rgba(0,0,0,0.07); color: var(--ink); justify-self: start; max-width: 92%; }
     .nav {
       position: fixed; left: 50%; bottom: 14px; transform: translateX(-50%);
-      width: calc(100% - 28px); max-width: 480px;
-      display: grid; grid-template-columns: repeat(5, 1fr); gap: 4px;
+      width: calc(100% - 24px); max-width: 540px;
+      display: grid; grid-template-columns: repeat(6, 1fr); gap: 3px;
       padding: 6px; border-radius: 999px;
-      background: rgba(34, 34, 32, 0.92); backdrop-filter: blur(18px);
+      background: rgba(34, 34, 32, 0.94); backdrop-filter: blur(18px);
       border: 1px solid rgba(255,255,255,0.1); z-index: 30;
     }
-    .nav button { background: transparent; color: rgba(244,239,230,0.68); padding: 10px 4px; font-size: 12px; border-radius: 999px; }
+    .nav button { background: transparent; color: rgba(244,239,230,0.68); padding: 9px 2px; font-size: 11px; border-radius: 999px; }
     .nav button.active { background: var(--cream); color: var(--ink); }
     .hidden { display: none; }
     .arc { width: 220px; height: 112px; margin: 0 auto 10px; display: block; }
+    .chart-wrap { background: rgba(0,0,0,0.05); border-radius: 20px; padding: 12px; }
+    svg.chart { width: 100%; height: 155px; display: block; }
+    .kpi { background: rgba(255,255,255,0.62); border-radius: 18px; padding: 12px; text-align: center; }
+    .breath-circle {
+      width: 116px; height: 116px; border-radius: 999px; margin: 10px auto;
+      display: grid; place-items: center; text-align: center; font-weight: 600;
+      background: rgba(255,255,255,0.16); border: 2px solid rgba(255,255,255,0.45);
+      transition: transform 3.8s ease-in-out;
+    }
   </style>
 </head>
 <body>
   <div class="wrap">
     <div class="top">
-      <div>
-        <p class="brand">PULSE</p>
-        <p class="sub">100 % sans gluten · Option light</p>
+      <p class="brand">PULSE</p>
+      <div class="row">
+        <button class="light small" onclick="closeDay()">Clôturer jour</button>
+        <button class="light small" onclick="cycleTheme()">Thème</button>
       </div>
-      <button class="light" style="padding:8px 12px;border-radius:999px;font-size:12px" onclick="cycleTheme()">Thème</button>
     </div>
 
+    <!-- JOUR -->
     <section id="tab-jour">
       <div class="card dark">
         <svg class="arc" viewBox="0 0 220 112">
@@ -122,30 +140,10 @@
         </div>
       </div>
 
-      <div class="card" style="margin-top:14px">
-        <h2>Ton point de départ</h2>
-        <div class="grid3">
-          <input id="pWeight" type="number" placeholder="Poids (kg)" />
-          <input id="pHeight" type="number" placeholder="Taille (cm)" />
-          <input id="pAge" type="number" placeholder="Âge" />
-        </div>
-        <div class="grid2" style="margin-top:8px">
-          <select id="pSex"><option>Femme</option><option>Homme</option></select>
-          <select id="pAct"><option>Active</option><option>Modérée</option><option>Sédentaire</option></select>
-        </div>
-        <select id="pPace" style="margin-top:8px">
-          <option value="-400">Régulier (−400 kcal)</option>
-          <option value="-250">Doux (−250 kcal)</option>
-          <option value="-550">Soutenu (−550 kcal)</option>
-        </select>
-        <button style="width:100%;margin-top:10px" onclick="calcGoal()">Calculer mon objectif</button>
-        <p class="ex-meta" style="margin-top:8px">Cible light : <strong id="goalKcal">1750</strong> kcal</p>
-      </div>
-
       <div class="card rose" style="margin-top:14px">
-        <div class="ex-meta">Le mot du jour</div>
-        <p style="margin:6px 0 14px;font-size:15px;line-height:1.45">Deux à trois séances de renforcement par semaine font la différence pour un corps tonique.</p>
-        <div class="ex-meta" style="margin-bottom:8px">Eau : <strong id="eauVal">0</strong> verre(s)</div>
+        <div class="ex-meta">Sèche · Repère du jour</div>
+        <p style="margin:6px 0 14px;font-size:15px;line-height:1.45">Déficit doux, protéines hautes et entraînement régulier : la constance bat l’extrême.</p>
+        <div class="ex-meta" style="margin-bottom:8px">Eau : <strong id="eauVal">0</strong> verre(s) · Cible : <strong id="goalKcal">1750</strong> kcal</div>
         <div class="grid2">
           <button onclick="addWater(1)">+ 1 verre d’eau</button>
           <button class="ghost" onclick="addWater(-1)">Retirer</button>
@@ -153,63 +151,157 @@
       </div>
     </section>
 
+    <!-- REPAS -->
     <section id="tab-repas" class="hidden">
       <div class="card">
         <h2>Ajouter un repas</h2>
         <img id="photoPreview" class="preview hidden" alt="Aperçu repas" />
         <input type="file" id="photoInput" accept="image/*" capture="environment" class="hidden" onchange="onPhoto()" />
         <button style="width:100%" onclick="photoInput.click()">Prendre ou choisir une photo (IA)</button>
-        <p class="ex-meta" id="photoNote" style="margin:8px 0">Estimation IA 100 % sans gluten & light. Vérifie avant d’ajouter.</p>
-        <input id="mealPlat" placeholder="Plat (100 % sans gluten)" style="margin-bottom:8px" />
-        <div class="grid2">
+        <p class="ex-meta" id="photoNote" style="margin:8px 0">Estimation IA. Vérifie avant d’ajouter.</p>
+        <input id="mealPlat" placeholder="Plat" style="margin-bottom:8px" />
+        <div class="grid3">
           <input id="mealKcal" type="number" placeholder="kcal" />
-          <input id="mealProt" type="number" placeholder="Protéines (g)" />
+          <input id="mealProt" type="number" placeholder="Prot (g)" />
+          <input id="mealDate" type="date" />
         </div>
-        <button style="width:100%;margin-top:10px" onclick="addMeal()">Ajouter</button>
-        <div id="mealList" style="margin-top:10px"></div>
+        <button style="width:100%;margin-top:10px" onclick="addMeal()">Ajouter au journal</button>
+
+        <h3>Journal par jour</h3>
+        <div class="row" style="margin-bottom:8px">
+          <input id="journalDate" type="date" onchange="renderMeals()" />
+          <span class="ex-meta" id="journalSum">0 kcal · 0g prot</span>
+        </div>
+        <div id="mealList"></div>
       </div>
 
       <div class="card" style="margin-top:14px">
         <h2>Recettes SG & light</h2>
+        <input id="recipeSearch" placeholder="Rechercher des ingrédients (ex. poulet, avocat, citron...)" oninput="renderRecipeMatches()" />
+        <div class="row" style="margin-top:8px">
+          <input id="newIngInp" placeholder="Ajouter un ingrédient de base" style="flex:1" />
+          <button class="small" onclick="addIngredient()">+ Ingrédient</button>
+        </div>
         <div class="chips" id="ingChips"></div>
-        <div class="grid2" style="margin-top:8px">
+        <div class="grid3" style="margin-top:8px">
           <select id="cookTool">
             <option>Air Fryer</option><option>Four</option><option>Poêle</option><option>Micro-ondes</option><option>Sans cuisson</option>
           </select>
-          <button onclick="makeRecipe()">Idée light</button>
+          <select id="recipeTag">
+            <option value="all">Tous formats</option>
+            <option value="rapide">Express (<15 min)</option>
+            <option value="prot">Hyperprotéiné</option>
+            <option value="sucree">Sucré / collation</option>
+          </select>
+          <button onclick="makeRecipe()">Générer</button>
         </div>
-        <input id="socialUrl" placeholder="Coller un lien TikTok / Instagram" style="margin-top:8px" />
-        <p class="ex-meta" id="recipeBox" style="margin-top:8px"></p>
+        <input id="socialUrl" placeholder="Lien TikTok / Instagram / note" style="margin-top:8px" />
+
+        <div id="recipeBox" class="recipe-box"></div>
+        <div id="recipeMatchList" style="margin-top:10px"></div>
+
+        <h3>Mes recettes favorites & modifiables</h3>
+        <div id="favList"></div>
       </div>
     </section>
 
+    <!-- SPORT -->
     <section id="tab-sport" class="hidden">
       <div class="card">
         <h2>Ta séance du jour</h2>
         <div class="grid3">
-          <select id="wZone" onchange="genSession()"><option>Corps entier</option><option>Bas du corps</option><option>Haut & abdos</option></select>
-          <select id="wDur" onchange="genSession()"><option value="20">20 min</option><option value="30" selected>30 min</option><option value="45">45 min</option></select>
-          <select id="wEq" onchange="genSession()"><option>Aucun</option><option>Élastiques</option><option>Haltères</option></select>
+          <select id="wZone" onchange="genSession()">
+            <option>Corps entier</option><option>Bas du corps</option><option>Haut & abdos</option><option>Fessiers</option><option>Mobilité</option>
+          </select>
+          <select id="wDur" onchange="genSession()">
+            <option value="20">20 min</option><option value="30" selected>30 min</option><option value="45">45 min</option><option value="60">60 min</option>
+          </select>
+          <select id="wEq" onchange="genSession()">
+            <option>Aucun</option><option>Élastiques</option><option>Haltères</option><option>Poids / Kettlebell</option>
+          </select>
         </div>
-        <p class="ex-meta" style="margin:10px 0 6px">5 min d’échauffement, puis 4 tours. 1 min de repos entre les tours.</p>
+        <div class="grid2" style="margin-top:8px">
+          <select id="wInt" onchange="genSession()">
+            <option value="douce">Intensité douce</option>
+            <option value="equilibree" selected>Équilibrée</option>
+            <option value="tonique">Tonique</option>
+          </select>
+          <select id="wFmt" onchange="genSession()">
+            <option value="circuit">Circuit</option>
+            <option value="split">Séries classiques</option>
+            <option value="hiit">Intervalles doux</option>
+          </select>
+        </div>
+        <p class="ex-meta" id="sessionMeta" style="margin:10px 0 6px"></p>
         <div id="exList"></div>
         <button style="width:100%;margin-top:12px" onclick="finishSession()">Séance terminée</button>
       </div>
 
+      <div class="card" style="margin-top:14px">
+        <h2>Créer ma séance</h2>
+        <input id="customTitle" placeholder="Nom de ta séance (ex. Full body maison)" style="margin-bottom:8px" />
+        <div class="grid3">
+          <input id="customExName" placeholder="Exercice" />
+          <input id="customExSpec" placeholder="ex. 3×12 ou 40s" />
+          <button onclick="addCustomEx()">Ajouter</button>
+        </div>
+        <div id="customExList" style="margin-top:8px"></div>
+        <div class="row" style="margin-top:10px">
+          <button style="flex:1" onclick="loadCustomAsSession()">Charger dans la séance</button>
+          <button class="ghost" onclick="clearCustomEx()">Vider</button>
+        </div>
+      </div>
+
       <div class="card dark" style="margin-top:14px">
         <h2>Pas (Apple Santé)</h2>
+        <p class="sub" style="margin-bottom:8px">Raccourci iOS : copie tes pas ou ouvre <code>?steps=9000</code>.</p>
         <div class="row">
           <input id="stepsInp" type="number" placeholder="Colle tes pas du jour" />
           <button class="light" onclick="saveSteps()">OK</button>
+          <button class="ghost" style="color:var(--cream);background:rgba(255,255,255,0.14)" onclick="pasteSteps()">Coller</button>
         </div>
         <p class="sub" id="stepsTxt" style="margin-top:8px">0 / 10 000 pas</p>
       </div>
     </section>
 
+    <!-- ÉVOLUTION -->
+    <section id="tab-evol" class="hidden">
+      <div class="card">
+        <div class="row" style="margin-bottom:8px">
+          <h2 style="margin:0;flex:1">Évolution long terme</h2>
+          <select id="evolRange" style="width:auto;padding:8px 10px" onchange="renderEvol()">
+            <option value="7">7 jours</option>
+            <option value="30" selected>30 jours</option>
+            <option value="999">Tout</option>
+          </select>
+        </div>
+        <div class="grid3" style="margin-bottom:12px">
+          <div class="kpi"><div class="stat-num" id="deltaStart">—</div><div class="stat-lbl">vs début</div></div>
+          <div class="kpi"><div class="stat-num" id="avgKcal">—</div><div class="stat-lbl">moy. kcal</div></div>
+          <div class="kpi"><div class="stat-num" id="avgSteps">—</div><div class="stat-lbl">moy. pas</div></div>
+        </div>
+        <div class="chart-wrap">
+          <div class="ex-meta" style="margin-bottom:6px">Courbe de poids (kg)</div>
+          <svg id="weightChart" class="chart" viewBox="0 0 460 155"></svg>
+        </div>
+        <div class="chart-wrap" style="margin-top:10px">
+          <div class="ex-meta" style="margin-bottom:6px">Calories quotidiennes vs objectif</div>
+          <svg id="kcalChart" class="chart" viewBox="0 0 460 155"></svg>
+        </div>
+        <div id="evolHistory" style="margin-top:12px"></div>
+        <div class="grid2" style="margin-top:12px">
+          <button class="ghost" onclick="exportData()">Exporter JSON</button>
+          <button class="ghost" onclick="importInput.click()">Importer JSON</button>
+        </div>
+        <input type="file" id="importInput" accept="application/json" class="hidden" onchange="importData()" />
+        <p class="ex-meta" id="evolNote" style="margin-top:8px"></p>
+      </div>
+    </section>
+
+    <!-- MOI -->
     <section id="tab-moi" class="hidden">
       <div class="card dark">
         <h2>Comment tu te sens ?</h2>
-        <p class="sub" style="margin-bottom:10px">Pose ton doigt et fais glisser.</p>
         <div class="pad" id="moodPad">
           <span class="p-top">SEREINE</span>
           <span class="p-bot">TENDUE</span>
@@ -217,9 +309,24 @@
           <span class="p-right">EN FORME</span>
           <div class="orb"></div>
         </div>
+
+        <h3>Respiration guidée (4-4-6)</h3>
+        <div class="breath-circle" id="breathCircle">Prête</div>
+        <div class="grid2">
+          <button class="light" onclick="toggleBreath()" id="breathBtn">Démarrer</button>
+          <button class="ghost" style="color:var(--cream);background:rgba(255,255,255,0.14)" onclick="newChallenge()">Défi éclair</button>
+        </div>
+        <p class="sub" id="challengeTxt" style="margin-top:8px">Appuie sur Défi éclair pour une micro-pause.</p>
       </div>
 
       <div class="card sage" style="margin-top:14px">
+        <h2>Mini-jeu ancrage 5-4-3-2-1</h2>
+        <p class="ex-meta" id="groundPrompt">Coche tes repères sensoriels du moment.</p>
+        <div class="chips" id="groundChips"></div>
+        <button class="small ghost" onclick="resetGround()">Réinitialiser</button>
+      </div>
+
+      <div class="card" style="margin-top:14px">
         <h2>Ton poids</h2>
         <div class="row">
           <input id="wInp" type="number" step="0.1" placeholder="Aujourd’hui (kg)" />
@@ -229,20 +336,56 @@
       </div>
     </section>
 
+    <!-- COACH -->
     <section id="tab-coach" class="hidden">
       <div class="card">
-        <h2>Ton coach · Sora</h2>
-        <p class="ex-meta" style="margin-bottom:10px">Clé enregistrée uniquement sur cet appareil (localStorage).</p>
+        <h2>Sora · Coach sèche quotidien</h2>
         <div class="row" style="margin-bottom:8px">
-          <input id="apiKeyInp" type="password" placeholder="Colle ta clé API Gemini ici" />
+          <input id="apiKeyInp" type="password" autocomplete="off" placeholder="Clé API Gemini (localStorage)" />
           <button onclick="saveKey()">Sauver</button>
         </div>
+
+        <div class="checkin-box">
+          <div class="ex-meta" style="margin-bottom:6px"><strong>État physique du jour</strong></div>
+          <div class="grid2">
+            <div>
+              <span class="ex-meta">Énergie : <strong id="lblEnergy">6</strong>/10</span>
+              <input type="range" min="1" max="10" value="6" id="cEnergy" oninput="syncCondition()" />
+            </div>
+            <div>
+              <span class="ex-meta">Sommeil : <strong id="lblSleep">7</strong>/10</span>
+              <input type="range" min="1" max="10" value="7" id="cSleep" oninput="syncCondition()" />
+            </div>
+            <div>
+              <span class="ex-meta">Faim : <strong id="lblHunger">5</strong>/10</span>
+              <input type="range" min="1" max="10" value="5" id="cHunger" oninput="syncCondition()" />
+            </div>
+            <div>
+              <span class="ex-meta">Courbatures : <strong id="lblSore">3</strong>/10</span>
+              <input type="range" min="1" max="10" value="3" id="cSore" oninput="syncCondition()" />
+            </div>
+          </div>
+          <div class="row" style="margin-top:8px">
+            <select id="cPhase" style="flex:1" onchange="syncCondition()">
+              <option value="sèche standard">Sèche standard</option>
+              <option value="rétention d'eau / pré-règles">Rétention / pré-règles</option>
+              <option value="fatigue / récupération">Fatigue / récupération</option>
+              <option value="plateau poids">Plateau poids</option>
+            </select>
+            <button class="small" onclick="dailyCheckinCoach()">Brief sèche du jour</button>
+          </div>
+        </div>
+
+        <div class="chips">
+          <span class="chip" onclick="quickAsk('Ajuste mon dîner pour rester en sèche sans fringale')">Ajuster dîner</span>
+          <span class="chip" onclick="quickAsk('Dois-je faire du cardio ou du repos vu mes courbatures ?')">Sport vs repos</span>
+          <span class="chip" onclick="quickAsk('Comment gérer un plateau sur la balance ?')">Plateau balance</span>
+        </div>
+        <div id="chatBox" class="chat-box"></div>
         <div class="row">
-          <input id="cInp" placeholder="Que manger ce soir ?" />
+          <input id="cInp" placeholder="Parle à Sora de ta journée..." onkeydown="if(event.key==='Enter')sendCoach()" />
           <button onclick="sendCoach()">Envoyer</button>
         </div>
-        <button class="ghost" style="width:100%;margin-top:8px" onclick="copyGemini()">Copier contexte pour Gemini</button>
-        <div id="cOut" class="ex-meta" style="margin-top:12px;line-height:1.5"></div>
       </div>
     </section>
   </div>
@@ -251,6 +394,7 @@
     <button class="active" onclick="tab('jour',this)">Jour</button>
     <button onclick="tab('repas',this)">Repas</button>
     <button onclick="tab('sport',this)">Sport</button>
+    <button onclick="tab('evol',this)">Évol.</button>
     <button onclick="tab('moi',this)">Moi</button>
     <button onclick="tab('coach',this)">Coach</button>
   </nav>
@@ -260,28 +404,97 @@
       ['#e7b8c8','#a8bfa8'], ['#b8cde0','#c8bfe0'], ['#e4c9a8','#a8c4b8'],
       ['#d5c2e0','#f0c6d4'], ['#b8d8cc','#e6d3a3'], ['#cfd6de','#b5c4b8'], ['#e8c5c0','#b8c6d8']
     ];
-    const INGS = ['Avocat','Thon','Patate douce surgelée','Poulet','Bœuf 5%','Skyr','Œuf','Datte','Weetabix SG'];
-    const SESSIONS = {
-      'Corps entier': [['Squats','15 répétitions'],['Pompes (genoux si besoin)','10 répétitions'],['Fentes arrière','10 par jambe'],['Planche','40 secondes'],['Mountain climbers','30 secondes']],
-      'Bas du corps': [['Hip thrust','15 répétitions'],['Fentes bulgares','8 par jambe'],['Sumo squats','12 répétitions'],['Pont fessier','20 répétitions']],
-      'Haut & abdos': [['Dips chaise','10 répétitions'],['Gainage latéral','30s / côté'],['Dead bug','12 répétitions'],['Superman','35 secondes']]
+    const DEFAULT_INGS = ['Avocat','Thon','Patate douce surgelée','Poulet','Bœuf 5%','Skyr','Œuf','Datte','Weetabix SG','Citron','Épinards'];
+    const RECIPE_BANK = [
+      { id: 'r1', title: 'Bowl poulet, patate douce & citron', tag: 'prot', tool: 'Air Fryer', kcal: 440, prot: 42, ings: ['Poulet','Patate douce surgelée','Citron'], steps: 'Rôtir poulet et dés de patate douce 18 min à 190°C, presser du citron.' },
+      { id: 'r2', title: 'Salade thon, avocat & herbes', tag: 'rapide', tool: 'Sans cuisson', kcal: 360, prot: 34, ings: ['Thon','Avocat','Citron'], steps: 'Mélanger thon égoutté, avocat, jus de citron et poivre.' },
+      { id: 'r3', title: 'Skyr glacé datte & cannelle', tag: 'sucree', tool: 'Sans cuisson', kcal: 230, prot: 24, ings: ['Skyr','Datte'], steps: 'Fouetter le Skyr avec 1 datte hachée et une pincée de cannelle.' },
+      { id: 'r4', title: 'Poêlée bœuf 5% & épinards', tag: 'prot', tool: 'Poêle', kcal: 390, prot: 40, ings: ['Bœuf 5%','Épinards','Œuf'], steps: 'Saisir le bœuf, ajouter les épinards puis casser un œuf en fin de cuisson.' }
+    ];
+    const EXERCISE_BANK = {
+      'Corps entier': {
+        aucun: [['Squats','15 reps'],['Pompes genoux','10 reps'],['Fentes arrière','10/jambe'],['Gainage','40s'],['Mountain climbers','30s']],
+        elastiques: [['Squats élastique','15 reps'],['Rowing élastique','14 reps'],['Fentes élastique','10/jambe'],['Abdos vélo','30s']],
+        halteres: [['Goblet squats','12 reps'],['Développé épaules','10 reps'],['Soulevé de terre roumain','12 reps'],['Gainage tirage','8/côté']],
+        poids: [['Kettlebell swing','15 reps'],['Thrusters','10 reps'],['Fentes marchées','10/jambe'],['Planche','45s']]
+      },
+      'Bas du corps': {
+        aucun: [['Hip thrust sol','18 reps'],['Fentes bulgares','8/jambe'],['Sumo squats','14 reps'],['Pont fessier','20 reps']],
+        elastiques: [['Abductions assis','20 reps'],['Monster walk','12 pas'],['Hip thrust élastique','16 reps'],['Squats pause','12 reps']],
+        halteres: [['RDL haltères','12 reps'],['Squats pieds surélevés','12 reps'],['Fentes arrière','10/jambe'],['Mollets','18 reps']],
+        poids: [['Goblet squat','14 reps'],['Swing','16 reps'],['Step-ups','10/jambe'],['Pont isométrique','45s']]
+      },
+      'Haut & abdos': {
+        aucun: [['Dips chaise','10 reps'],['Gainage latéral','30s/côté'],['Dead bug','12 reps'],['Superman','35s']],
+        elastiques: [['Face pull élastique','15 reps'],['Pull-apart','15 reps'],['Curl biceps','12 reps'],['Crunch élastique','15 reps']],
+        halteres: [['Rowing un bras','12/côté'],['Élévations latérales','14 reps'],['Développé sol','12 reps'],['Russian twist','20 reps']],
+        poids: [['Halo','10 reps'],['Presse à deux mains','12 reps'],['Porté unilatéral','35s/côté'],['Hollow hold','30s']]
+      },
+      'Fessiers': {
+        aucun: [['Kickbacks','15/jambe'],['Frog pumps','20 reps'],['Fire hydrants','15/jambe'],['Pont 1 jambe','10/jambe']],
+        elastiques: [['Clamshells','16/côté'],['Glute bridge élastique','18 reps'],['Kickbacks élastique','14/jambe']],
+        halteres: [['Hip thrust lesté','12 reps'],['Kas glute bridge','15 reps'],['Curtsy lunges','10/jambe']],
+        poids: [['Swing','15 reps'],['Sumo squat','14 reps'],['Hip thrust','15 reps']]
+      },
+      'Mobilité': {
+        aucun: [['Chat-vache','45s'],['Fente monde','30s/côté'],['Rotations thoraciques','8/côté'],['Child pose','60s']],
+        elastiques: [['Dislocations épaule','12 reps'],['Étirement ischios','40s/côté']],
+        halteres: [['Squat profond lesté','35s'],['Rotations douces','10/côté']],
+        poids: [['Goblet pry','40s'],['Halo lent','8 reps']]
+      }
     };
-    const st = JSON.parse(localStorage.getItem('pulse_tonus') || 'null') || {
-      t: new Date().getDay()%7, goal: 1750, pace: -400, mange: 0, sport: 0, eau: 0,
-      steps: 0, meals: [], weights: [], sel: ['Poulet','Patate douce surgelée'], apiKey: ''
+    const CHALLENGES = [
+      'Bois un grand verre d’eau maintenant.',
+      'Fais 20 squats lents en expirant bien.',
+      'Marche 5 minutes sans téléphone.',
+      'Étire les épaules et la nuque 60 secondes.'
+    ];
+    const todayKey = () => new Date().toISOString().slice(0, 10);
+    const fmtDate = (iso) => {
+      const d = new Date(iso + 'T12:00:00');
+      return isNaN(d) ? iso : d.toLocaleDateString('fr-FR', { day: '2-digit', month: 'short' });
     };
-    const save = () => { localStorage.setItem('pulse_tonus', JSON.stringify(st)); render(); };
-    function cycleTheme(){ st.t=(st.t+1)%THEMES.length; save(); }
-    function tab(id,b){ ['jour','repas','sport','moi','coach'].forEach(x=>document.getElementById('tab-'+x).classList.toggle('hidden',x!==id)); document.querySelectorAll('.nav button').forEach(n=>n.classList.remove('active')); b.classList.add('active'); }
-    function saveKey(){ st.apiKey = apiKeyInp.value.trim(); save(); cOut.textContent = st.apiKey ? 'Clé enregistrée en local.' : 'Clé effacée.'; }
-    function calcGoal(){
-      const w=+pWeight.value||60, h=+pHeight.value||168, a=+pAge.value||22;
-      const base = 10*w + 6.25*h - 5*a + (pSex.value==='Femme'?-161:5);
-      const mult = pAct.value==='Active'?1.55:pAct.value==='Modérée'?1.38:1.2;
-      st.pace = +pPace.value;
-      st.goal = Math.max(1350, Math.round(base*mult + st.pace));
-      save();
+
+    const raw = JSON.parse(localStorage.getItem('pulse_tonus') || 'null') || {};
+    const st = {
+      t: raw.t ?? (new Date().getDay()%7),
+      goal: raw.goal ?? 1750, pace: raw.pace ?? -400,
+      mange: raw.mange ?? 0, sport: raw.sport ?? 0, eau: raw.eau ?? 0, steps: raw.steps ?? 0,
+      meals: Array.isArray(raw.meals) ? raw.meals.map(m => ({ ...m, date: m.date || todayKey() })) : [],
+      weights: Array.isArray(raw.weights) ? raw.weights.map(w => typeof w === 'number' ? { date: todayKey(), kg: w } : w) : [],
+      dailyLogs: Array.isArray(raw.dailyLogs) ? raw.dailyLogs : [],
+      ings: Array.isArray(raw.ings) && raw.ings.length ? raw.ings : DEFAULT_INGS,
+      sel: Array.isArray(raw.sel) ? raw.sel : ['Poulet','Patate douce surgelée'],
+      favorites: Array.isArray(raw.favorites) ? raw.favorites : RECIPE_BANK.slice(0, 2),
+      customWorkout: Array.isArray(raw.customWorkout) ? raw.customWorkout : [],
+      activeCustomSession: Array.isArray(raw.activeCustomSession) ? raw.activeCustomSession : null,
+      condition: raw.condition || { energy: 6, sleep: 7, hunger: 5, sore: 3, phase: 'sèche standard' },
+      checkins: Array.isArray(raw.checkins) ? raw.checkins : [],
+      chat: Array.isArray(raw.chat) ? raw.chat : [{ role: 'bot', text: 'Salut, je suis Sora. Règle ton état physique au-dessus et dis-moi où en est ta sèche aujourd’hui.' }],
+      apiKey: raw.apiKey || '',
+      mood: raw.mood || { x: 50, y: 35 }
+    };
+
+    const urlSteps = new URLSearchParams(location.search).get('steps');
+    if (urlSteps && !isNaN(+urlSteps)) st.steps = +urlSteps;
+
+    function upsertDailyLog() {
+      const d = todayKey();
+      const prot = st.meals.filter(m => m.date === d).reduce((s, m) => s + (m.prot || 0), 0);
+      const entry = { date: d, kcal: st.mange, sport: st.sport, steps: st.steps, water: st.eau, prot, goal: st.goal };
+      const idx = st.dailyLogs.findIndex(x => x.date === d);
+      if (idx >= 0) st.dailyLogs[idx] = entry; else st.dailyLogs.push(entry);
+      st.dailyLogs.sort((a, b) => a.date.localeCompare(b.date));
     }
+    const save = () => { upsertDailyLog(); localStorage.setItem('pulse_tonus', JSON.stringify(st)); render(); };
+    function cycleTheme(){ st.t=(st.t+1)%THEMES.length; save(); }
+    function tab(id,b){
+      ['jour','repas','sport','evol','moi','coach'].forEach(x=>document.getElementById('tab-'+x).classList.toggle('hidden',x!==id));
+      document.querySelectorAll('.nav button').forEach(n=>n.classList.remove('active'));
+      b.classList.add('active');
+      if (id === 'evol') renderEvol();
+    }
+    function saveKey(){ st.apiKey = apiKeyInp.value.trim(); save(); pushChat('bot', st.apiKey ? 'Clé enregistrée en local.' : 'Clé effacée.'); }
     function addWater(d){ st.eau=Math.max(0,st.eau+d); save(); }
 
     async function onPhoto() {
@@ -292,24 +505,16 @@
         const dataUrl = reader.result;
         photoPreview.src = dataUrl;
         photoPreview.classList.remove('hidden');
-        if (!st.apiKey) {
-          photoNote.textContent = 'Ajoute ta clé API dans l’onglet Coach pour l’analyse auto, ou remplis à la main.';
-          return;
-        }
+        if (!st.apiKey) { photoNote.textContent = 'Ajoute ta clé dans Coach pour l’analyse auto.'; return; }
         photoNote.textContent = 'Analyse IA en cours…';
         try {
           const base64Image = dataUrl.split(',')[1];
           const res = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=${encodeURIComponent(st.apiKey)}`, {
-            method: 'POST',
-            headers: { 'Content-Type': 'application/json' },
-            body: JSON.stringify({
-              contents: [{
-                parts: [
-                  { text: 'Analyse cette assiette pour un objectif 100% sans gluten et déficit calorique. Réponds UNIQUEMENT sous ce format : Nom du plat | Calories | Protéines en grammes' },
-                  { inline_data: { mime_type: file.type || 'image/jpeg', data: base64Image } }
-                ]
-              }]
-            })
+            method: 'POST', headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ contents: [{ parts: [
+              { text: 'Analyse cette assiette (sans gluten, sèche). Format strict : Nom | Calories | Protéines' },
+              { inline_data: { mime_type: file.type || 'image/jpeg', data: base64Image } }
+            ]}]})
           });
           const data = await res.json();
           const txt = data?.candidates?.[0]?.content?.parts?.[0]?.text?.trim() || '';
@@ -317,81 +522,289 @@
           if (plat) mealPlat.value = plat;
           if (kcal) mealKcal.value = kcal.replace(/[^\d]/g, '');
           if (prot) mealProt.value = prot.replace(/[^\d]/g, '');
-          photoNote.textContent = 'Analyse terminée ! Vérifie avant d’ajouter.';
-        } catch (err) {
-          photoNote.textContent = 'Erreur d’analyse : vérifie la clé API ou remplis à la main.';
-        }
+          photoNote.textContent = 'Analyse terminée.';
+        } catch { photoNote.textContent = 'Erreur IA, remplis à la main.'; }
       };
       reader.readAsDataURL(file);
     }
 
     function addMeal(){
-      const name=mealPlat.value.trim()||'Repas SG'; const kcal=+mealKcal.value||320; const prot=+mealProt.value||25;
-      st.mange+=kcal; st.meals.unshift({name,kcal,prot}); mealPlat.value=mealKcal.value=mealProt.value=''; save();
+      const name = mealPlat.value.trim() || 'Repas';
+      const kcal = +mealKcal.value || 320;
+      const prot = +mealProt.value || 25;
+      const date = mealDate.value || journalDate.value || todayKey();
+      st.meals.unshift({ id: Date.now(), name, kcal, prot, date });
+      if (date === todayKey()) st.mange += kcal;
+      mealPlat.value = mealKcal.value = mealProt.value = '';
+      journalDate.value = date;
+      save();
     }
-    function genSession(){
-      const list=SESSIONS[wZone.value]||SESSIONS['Corps entier'];
-      exList.innerHTML=list.map(([n,m])=>`<div class="ex-row"><span>${n}</span><span class="ex-meta">${m}</span></div>`).join('');
+    function delMeal(id){
+      const m = st.meals.find(x => x.id === id);
+      if (m && m.date === todayKey()) st.mange = Math.max(0, st.mange - (m.kcal || 0));
+      st.meals = st.meals.filter(x => x.id !== id);
+      save();
     }
-    function finishSession(){ st.sport+=Math.round(+wDur.value*6.5); save(); }
-    function saveSteps(){ st.steps=+stepsInp.value||0; save(); }
-    function saveWeight(){ if(!wInp.value)return; st.weights.unshift(+wInp.value); wInp.value=''; save(); }
+    function renderMeals(){
+      const d = journalDate.value || todayKey();
+      const dayMeals = st.meals.filter(m => m.date === d);
+      const sumK = dayMeals.reduce((s,m)=>s+(m.kcal||0),0);
+      const sumP = dayMeals.reduce((s,m)=>s+(m.prot||0),0);
+      journalSum.textContent = `${sumK} kcal · ${sumP}g prot`;
+      mealList.innerHTML = dayMeals.length
+        ? dayMeals.map(m=>`<div class="ex-row"><span>${m.name}</span><span class="row"><span class="ex-meta">${m.kcal} kcal · ${m.prot}g</span><button class="small ghost" onclick="delMeal(${m.id})">×</button></span></div>`).join('')
+        : '<p class="ex-meta">Aucun repas noté ce jour.</p>';
+    }
+
+    function addIngredient(){
+      const v = newIngInp.value.trim();
+      if (!v) return;
+      if (!st.ings.includes(v)) st.ings.unshift(v);
+      if (!st.sel.includes(v)) st.sel.push(v);
+      newIngInp.value = '';
+      save();
+    }
+    function toggleI(i){
+      const idx = st.sel.indexOf(i);
+      if (idx >= 0) st.sel.splice(idx,1); else st.sel.push(i);
+      save();
+    }
+    function getSearchTokens(){
+      const q = (recipeSearch.value || '').toLowerCase().split(/[\s,]+/).filter(Boolean);
+      return [...new Set([...q, ...st.sel.map(x => x.toLowerCase())])];
+    }
+    function renderRecipeMatches(){
+      const tokens = getSearchTokens();
+      const tag = recipeTag.value;
+      const matches = RECIPE_BANK.filter(r => {
+        const tagOk = tag === 'all' || r.tag === tag;
+        const text = (r.title + ' ' + r.ings.join(' ') + ' ' + r.steps).toLowerCase();
+        const searchOk = !tokens.length || tokens.some(t => text.includes(t));
+        return tagOk && searchOk;
+      });
+      recipeMatchList.innerHTML = matches.map(r => `
+        <div class="ex-row">
+          <div><strong>${r.title}</strong><div class="ex-meta">${r.tool} · ${r.kcal} kcal · ${r.prot}g</div></div>
+          <button class="small" onclick="saveRecipeFav('${r.id}')">+ Favori</button>
+        </div>
+      `).join('');
+    }
     function makeRecipe(){
-      const base=st.sel.length?st.sel.join(' + '):'Skyr + Datte';
-      const src=socialUrl.value.trim()?` (lien : ${socialUrl.value.trim()})`:'';
-      recipeBox.textContent=`${cookTool.value} · Light & SG : ${base}${src}. Ajoute épices, citron ou herbes sans excès d’huile.`;
+      const base = st.sel.length ? st.sel : ['Skyr','Datte'];
+      const q = recipeSearch.value.trim();
+      const tool = cookTool.value;
+      const title = q ? `${q} (${tool})` : `${base.slice(0,2).join(' & ')} (${tool})`;
+      const rec = {
+        id: 'c_' + Date.now(), title, tool, tag: recipeTag.value, kcal: 380, prot: 30, ings: [...base],
+        steps: `Préparer au ${tool} avec ${base.join(', ')}. ${socialUrl.value.trim() ? 'Ref: ' + socialUrl.value.trim() : ''}`
+      };
+      st.draftRecipe = rec;
+      recipeBox.innerHTML = `
+        <strong>${rec.title}</strong>
+        <p class="ex-meta" style="margin:6px 0">${rec.steps}</p>
+        <div class="row">
+          <button class="small" onclick="saveDraftFav()">Enregistrer en favori</button>
+          <button class="small ghost" onclick="sendRecipeToJournal()">Ajouter au journal</button>
+        </div>
+      `;
     }
-    async function sendCoach(){
-      const q=cInp.value.trim()||'Que manger ce soir ?';
-      const ctx = `Contexte : objectif ${st.goal} kcal, mangé ${st.mange}, sport ${st.sport}, eau ${st.eau}, pas ${st.steps}.`;
-      if (!st.apiKey) {
-        cOut.innerHTML = `<strong>Sora :</strong> Pour « ${q} », vise une assiette riche en protéines + légumes sans gluten. ${ctx}`;
+    function saveRecipeFav(id){
+      const r = RECIPE_BANK.find(x => x.id === id);
+      if (!r || st.favorites.some(f => f.title === r.title)) return;
+      st.favorites.unshift({ ...r, id: 'f_' + Date.now() });
+      save();
+    }
+    function saveDraftFav(){
+      if (!st.draftRecipe) return;
+      st.favorites.unshift({ ...st.draftRecipe, id: 'f_' + Date.now() });
+      save();
+    }
+    function editFav(id){
+      const f = st.favorites.find(x => x.id === id);
+      if (!f) return;
+      const title = prompt('Modifier le titre :', f.title);
+      if (title === null) return;
+      const steps = prompt('Modifier la préparation :', f.steps);
+      if (steps === null) return;
+      f.title = title.trim() || f.title;
+      f.steps = steps.trim() || f.steps;
+      save();
+    }
+    function delFav(id){ st.favorites = st.favorites.filter(x => x.id !== id); save(); }
+    function sendRecipeToJournal(){
+      const r = st.draftRecipe || st.favorites[0];
+      if (!r) return;
+      mealPlat.value = r.title; mealKcal.value = r.kcal; mealProt.value = r.prot;
+      addMeal();
+    }
+    function renderFavs(){
+      favList.innerHTML = st.favorites.length ? st.favorites.map(f => `
+        <div class="ex-row">
+          <div><strong>${f.title}</strong><div class="ex-meta">${f.steps}</div></div>
+          <div class="row">
+            <button class="small ghost" onclick="editFav('${f.id}')">Modifier</button>
+            <button class="small ghost" onclick="delFav('${f.id}')">×</button>
+          </div>
+        </div>
+      `).join('') : '<p class="ex-meta">Aucune recette favorite.</p>';
+    }
+
+    function genSession(){
+      st.activeCustomSession = null;
+      const zone = wZone.value;
+      const dur = +wDur.value;
+      const eqKey = ({'Aucun':'aucun','Élastiques':'elastiques','Haltères':'halteres','Poids / Kettlebell':'poids'})[wEq.value] || 'aucun';
+      const intensity = wInt.value;
+      const fmt = wFmt.value;
+      const base = (EXERCISE_BANK[zone]?.[eqKey]) || EXERCISE_BANK['Corps entier'].aucun;
+      const rounds = dur <= 20 ? 3 : dur <= 30 ? 4 : dur <= 45 ? 5 : 6;
+      const mult = intensity === 'douce' ? 0.8 : intensity === 'tonique' ? 1.25 : 1;
+      const list = base.map(([n, spec]) => {
+        const num = spec.match(/(\d+)/);
+        if (!num) return [n, spec];
+        const adj = Math.max(5, Math.round(+num[1] * mult));
+        return [n, spec.replace(num[1], adj)];
+      });
+      sessionMeta.textContent = `${zone} · ${dur} min · ${wEq.value} · ${fmt.toUpperCase()} · ${rounds} tours`;
+      exList.innerHTML = list.map(([n,m])=>`<div class="ex-row"><span>${n}</span><span class="ex-meta">${m}</span></div>`).join('');
+    }
+    function addCustomEx(){
+      const name = customExName.value.trim();
+      const spec = customExSpec.value.trim() || '3×12';
+      if (!name) return;
+      st.customWorkout.push({ id: Date.now(), name, spec });
+      customExName.value = customExSpec.value = '';
+      save();
+    }
+    function loadCustomAsSession(){
+      if (!st.customWorkout.length) return;
+      st.activeCustomSession = st.customWorkout.map(x => [x.name, x.spec]);
+      sessionMeta.textContent = `Séance personnalisée (${st.customWorkout.length} exercices)`;
+      exList.innerHTML = st.activeCustomSession.map(([n,m])=>`<div class="ex-row"><span>${n}</span><span class="ex-meta">${m}</span></div>`).join('');
+    }
+    function clearCustomEx(){ st.customWorkout = []; st.activeCustomSession = null; save(); }
+    function finishSession(){ st.sport += Math.round(+wDur.value * 6.5); save(); }
+    function saveSteps(){ st.steps = +stepsInp.value || 0; save(); }
+    async function pasteSteps(){
+      try {
+        const txt = await navigator.clipboard.readText();
+        const n = parseInt(txt.replace(/[^\d]/g,''), 10);
+        if (!isNaN(n)) { st.steps = n; save(); }
+      } catch {}
+    }
+
+    let breathTimer = null, breathPhase = 0;
+    function toggleBreath(){
+      const btn = document.getElementById('breathBtn');
+      const circle = document.getElementById('breathCircle');
+      if (breathTimer) {
+        clearTimeout(breathTimer); breathTimer = null;
+        btn.textContent = 'Démarrer'; circle.textContent = 'Prête'; circle.style.transform = 'scale(1)';
         return;
       }
-      cOut.textContent = 'Sora réfléchit…';
+      btn.textContent = 'Stop';
+      const steps = [['Inspire 4s', 1.24, 4000], ['Bloque 4s', 1.24, 4000], ['Expire 6s', 0.92, 6000]];
+      const run = () => {
+        const [lbl, sc, ms] = steps[breathPhase % steps.length];
+        circle.textContent = lbl; circle.style.transform = `scale(${sc})`;
+        breathPhase++;
+        breathTimer = setTimeout(run, ms);
+      };
+      run();
+    }
+    function newChallenge(){ challengeTxt.textContent = CHALLENGES[Math.floor(Math.random()*CHALLENGES.length)]; }
+    const groundItems = ['Vue 1','Vue 2','Vue 3','Vue 4','Vue 5','Toucher 1','Toucher 2','Toucher 3','Son 1','Son 2','Odeur 1','Goût 1'];
+    let groundChecked = [];
+    function renderGround(){
+      groundChips.innerHTML = groundItems.map(g => `<span class="chip ${groundChecked.includes(g)?'active':''}" onclick="toggleGround('${g}')">${g}</span>`).join('');
+    }
+    function toggleGround(g){ groundChecked.includes(g) ? groundChecked = groundChecked.filter(x=>x!==g) : groundChecked.push(g); renderGround(); }
+    function resetGround(){ groundChecked = []; renderGround(); }
+
+    function saveWeight(){
+      const kg = +wInp.value; if (!kg) return;
+      const d = todayKey();
+      const idx = st.weights.findIndex(w => w.date === d);
+      if (idx >= 0) st.weights[idx].kg = kg; else st.weights.push({ date: d, kg });
+      st.weights.sort((a,b) => a.date.localeCompare(b.date));
+      wInp.value = ''; save();
+    }
+    function closeDay(){
+      upsertDailyLog();
+      st.mange = 0; st.sport = 0; st.eau = 0; st.steps = 0;
+      localStorage.setItem('pulse_tonus', JSON.stringify(st));
+      render();
+    }
+
+    // Coach sèche quotidien
+    function syncCondition(){
+      st.condition = {
+        energy: +cEnergy.value,
+        sleep: +cSleep.value,
+        hunger: +cHunger.value,
+        sore: +cSore.value,
+        phase: cPhase.value
+      };
+      lblEnergy.textContent = st.condition.energy;
+      lblSleep.textContent = st.condition.sleep;
+      lblHunger.textContent = st.condition.hunger;
+      lblSore.textContent = st.condition.sore;
+      localStorage.setItem('pulse_tonus', JSON.stringify(st));
+    }
+    function localCutAdvice(question){
+      const c = st.condition;
+      const lines = [];
+      if (c.sleep <= 5 || c.energy <= 4) {
+        lines.push('Priorité récupération : reste sur ton objectif protéiné, évite d’aggraver le déficit et privilégie une marche douce.');
+      } else if (c.phase === 'rétention d\'eau / pré-règles') {
+        lines.push('Ne juge pas ta sèche sur la balance aujourd’hui : eau + sel + fibres, et vise la régularité.');
+      } else if (c.phase === 'plateau poids') {
+        lines.push('Plateau : vérifie la moyenne 14 jours, la précision des huiles/portions et les pas quotidiens.');
+      } else {
+        lines.push('Fenêtre sèche favorable : garde un déficit propre et un bon apport protéique.');
+      }
+      if (c.hunger >= 7) lines.push('Faim haute : ajoute du volume sans gluten (légumes, bouillon, skyr/œufs) avant de réduire les calories.');
+      if (c.sore >= 7) lines.push('Courbatures marquées : mobilité ou haut du corps léger plutôt que HIIT.');
+      return `${lines.join(' ')} (${question})`;
+    }
+    function pushChat(role, text){ st.chat.push({ role, text }); save(); }
+    function quickAsk(q){ cInp.value = q; sendCoach(); }
+    function dailyCheckinCoach(){
+      const c = st.condition;
+      const summary = `${todayKey()} · Énergie ${c.energy}/10, Sommeil ${c.sleep}/10, Faim ${c.hunger}/10, Courbatures ${c.sore}/10, ${c.phase}`;
+      st.checkins.unshift(summary);
+      st.checkins = st.checkins.slice(0, 14);
+      cInp.value = `Brief sèche du jour : ${summary}`;
+      sendCoach();
+    }
+    async function sendCoach(){
+      const q = cInp.value.trim(); if (!q) return;
+      cInp.value = '';
+      syncCondition();
+      pushChat('user', q);
+      const c = st.condition;
+      const lastW = st.weights.length ? st.weights[st.weights.length-1].kg + ' kg' : 'n/c';
+      const historyCtx = st.checkins.slice(0, 3).join(' | ');
+      const ctx = `Sèche. Poids récent: ${lastW}. Cible: ${st.goal} kcal, mangé: ${st.mange}, sport: ${st.sport}, eau: ${st.eau}, pas: ${st.steps}. État: énergie ${c.energy}/10, sommeil ${c.sleep}/10, faim ${c.hunger}/10, courbatures ${c.sore}/10, contexte: ${c.phase}. Historique: ${historyCtx}.`;
+      if (!st.apiKey) {
+        pushChat('bot', localCutAdvice(q));
+        return;
+      }
       try {
         const res = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=${encodeURIComponent(st.apiKey)}`, {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({
-            contents: [{ parts: [{ text: `Tu es Sora, coach nutrition/sport 100% sans gluten et option light. ${ctx} Question : ${q}` }] }]
-          })
+          method: 'POST', headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ contents: [{ parts: [{ text: `Tu es Sora, coach de sèche quotidien bienveillant et pragmatique (100% sans gluten). Réponds court, actionnable et adapté à l'état physique. ${ctx} Message : ${q}` }] }] })
         });
         const data = await res.json();
-        const txt = data?.candidates?.[0]?.content?.parts?.[0]?.text?.trim() || 'Réponse indisponible.';
-        cOut.innerHTML = `<strong>Sora :</strong> ${txt}`;
-      } catch {
-        cOut.textContent = 'Erreur de connexion à Gemini.';
-      }
+        pushChat('bot', data?.candidates?.[0]?.content?.parts?.[0]?.text?.trim() || localCutAdvice(q));
+      } catch { pushChat('bot', localCutAdvice(q)); }
     }
-    function copyGemini(){
-      navigator.clipboard?.writeText(`Coach Sora (100% sans gluten, option light) : ${cInp.value||'Que manger ce soir ?'} | Objectif ${st.goal}, mangé ${st.mange}, sport ${st.sport}, eau ${st.eau}, pas ${st.steps}.`);
-      cOut.textContent='Contexte copié pour Gemini.';
-    }
-    const pad=document.getElementById('moodPad');
-    function moveOrb(e){
-      const r=pad.getBoundingClientRect(); const pt=e.touches?e.touches[0]:e;
-      const x=Math.max(8,Math.min(92,((pt.clientX-r.left)/r.width)*100));
-      const y=Math.max(12,Math.min(88,((pt.clientY-r.top)/r.height)*100));
-      pad.style.setProperty('--px',x+'%'); pad.style.setProperty('--py',y+'%');
-    }
-    pad.addEventListener('pointermove',e=>{ if(e.buttons||e.pointerType==='touch')moveOrb(e); });
-    pad.addEventListener('pointerdown',moveOrb);
-    function render(){
-      const [r,g]=THEMES[st.t%THEMES.length];
-      document.documentElement.style.setProperty('--accent',r); document.documentElement.style.setProperty('--green',g);
-      mangeVal.textContent=st.mange; sportVal.textContent=st.sport; goalKcal.textContent=st.goal;
-      const diff=st.mange-st.sport-st.goal; deficitVal.textContent=(diff<=0?diff:'+'+diff);
-      const ratio=Math.min(1,st.mange/Math.max(1,st.goal));
-      arcFill.style.strokeDashoffset=296*(1-ratio);
-      eauVal.textContent=st.eau; stepsTxt.textContent=`${st.steps} / 10 000 pas`;
-      if (st.apiKey && !apiKeyInp.value) apiKeyInp.value = st.apiKey;
-      mealList.innerHTML=st.meals.slice(0,4).map(m=>`<div class="ex-row"><span>${m.name}</span><span class="ex-meta">${m.kcal} kcal · ${m.prot}g</span></div>`).join('');
-      wHist.textContent=st.weights.length?'Derniers : '+st.weights.slice(0,4).join(' kg · ')+' kg':'Aucune pesée notée.';
-      ingChips.innerHTML=INGS.map(i=>`<span class="chip ${st.sel.includes(i)?'active':''}" onclick="toggleI('${i.replace(/'/g,"\\'")}')">${i}</span>`).join('');
-    }
-    function toggleI(i){ const idx=st.sel.indexOf(i); if(idx>=0)st.sel.splice(idx,1); else st.sel.push(i); save(); }
-    genSession(); makeRecipe(); render();
-  </script>
-</body>
-</html>
+
+    function drawLineChart(svgEl, points, color, refYVal, refMax) {
+      if (!points.length) { svgEl.innerHTML = `<text x="230" y="82" text-anchor="middle" fill="#6c6963" font-size="13">Pas encore de données</text>`; return; }
+      const W = 460, H = 155, padX = 26, padY = 22;
+      const vals = points.map(p => p.v);
+      const minV = Math.min(...vals, refYVal ?? Infinity);
+      const maxV = Math.max(...vals, refMax ?? -Infinity);
+      const span = Math.max(1, maxV - minV);
+      const toX = i => points.length === 1 ? W/2 :
