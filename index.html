@@ -346,6 +346,20 @@
         </div>
 
         <div class="checkin-box">
+          <div class="ex-meta" style="margin-bottom:6px"><strong>Calculateur protéines & sèche</strong></div>
+          <div class="grid3">
+            <input id="protWeightInp" type="number" step="0.1" placeholder="Poids (kg)" oninput="syncProteinTarget()" />
+            <select id="protFactorSel" onchange="syncProteinTarget()">
+              <option value="1.8">1.8 g/kg</option>
+              <option value="2.0" selected>2.0 g/kg</option>
+              <option value="2.2">2.2 g/kg</option>
+            </select>
+            <input id="goalKcalInp" type="number" step="50" placeholder="Cible kcal" onchange="syncGoalKcal()" />
+          </div>
+          <p class="ex-meta" id="protStatus" style="margin:8px 0 0">Protéines : 0g / — g</p>
+        </div>
+
+        <div class="checkin-box">
           <div class="ex-meta" style="margin-bottom:6px"><strong>État physique du jour</strong></div>
           <div class="grid2">
             <div>
@@ -377,7 +391,7 @@
         </div>
 
         <div class="chips">
-          <span class="chip" onclick="quickAsk('Ajuste mon dîner pour rester en sèche sans fringale')">Ajuster dîner</span>
+          <span class="chip" onclick="quickAsk('Ajuste mon dîner pour atteindre mes protéines de sèche sans dépasser ma cible')">Ajuster dîner</span>
           <span class="chip" onclick="quickAsk('Dois-je faire du cardio ou du repos vu mes courbatures ?')">Sport vs repos</span>
           <span class="chip" onclick="quickAsk('Comment gérer un plateau sur la balance ?')">Plateau balance</span>
         </div>
@@ -459,6 +473,7 @@
     const st = {
       t: raw.t ?? (new Date().getDay()%7),
       goal: raw.goal ?? 1750, pace: raw.pace ?? -400,
+      protProfile: raw.protProfile || { weight: 0, factor: 2.0 },
       mange: raw.mange ?? 0, sport: raw.sport ?? 0, eau: raw.eau ?? 0, steps: raw.steps ?? 0,
       meals: Array.isArray(raw.meals) ? raw.meals.map(m => ({ ...m, date: m.date || todayKey() })) : [],
       weights: Array.isArray(raw.weights) ? raw.weights.map(w => typeof w === 'number' ? { date: todayKey(), kg: w } : w) : [],
@@ -470,7 +485,7 @@
       activeCustomSession: Array.isArray(raw.activeCustomSession) ? raw.activeCustomSession : null,
       condition: raw.condition || { energy: 6, sleep: 7, hunger: 5, sore: 3, phase: 'sèche standard' },
       checkins: Array.isArray(raw.checkins) ? raw.checkins : [],
-      chat: Array.isArray(raw.chat) ? raw.chat : [{ role: 'bot', text: 'Salut, je suis Sora. Règle ton état physique au-dessus et dis-moi où en est ta sèche aujourd’hui.' }],
+      chat: Array.isArray(raw.chat) ? raw.chat : [{ role: 'bot', text: 'Salut, je suis Sora. Règle ton poids et ton état physique au-dessus pour ajuster ta sèche.' }],
       apiKey: raw.apiKey || '',
       mood: raw.mood || { x: 50, y: 35 }
     };
@@ -478,9 +493,18 @@
     const urlSteps = new URLSearchParams(location.search).get('steps');
     if (urlSteps && !isNaN(+urlSteps)) st.steps = +urlSteps;
 
+    function getTodayProt(){
+      const d = todayKey();
+      return st.meals.filter(m => m.date === d).reduce((s, m) => s + (m.prot || 0), 0);
+    }
+    function getProtTarget(){
+      const w = +st.protProfile.weight || (st.weights.length ? st.weights[st.weights.length-1].kg : 0);
+      const f = +st.protProfile.factor || 2.0;
+      return w > 0 ? Math.round(w * f) : 0;
+    }
     function upsertDailyLog() {
       const d = todayKey();
-      const prot = st.meals.filter(m => m.date === d).reduce((s, m) => s + (m.prot || 0), 0);
+      const prot = getTodayProt();
       const entry = { date: d, kcal: st.mange, sport: st.sport, steps: st.steps, water: st.eau, prot, goal: st.goal };
       const idx = st.dailyLogs.findIndex(x => x.date === d);
       if (idx >= 0) st.dailyLogs[idx] = entry; else st.dailyLogs.push(entry);
@@ -496,6 +520,33 @@
     }
     function saveKey(){ st.apiKey = apiKeyInp.value.trim(); save(); pushChat('bot', st.apiKey ? 'Clé enregistrée en local.' : 'Clé effacée.'); }
     function addWater(d){ st.eau=Math.max(0,st.eau+d); save(); }
+
+    function syncProteinTarget(){
+      const typedW = +protWeightInp.value;
+      if (typedW > 0) st.protProfile.weight = typedW;
+      st.protProfile.factor = +protFactorSel.value || 2.0;
+      localStorage.setItem('pulse_tonus', JSON.stringify(st));
+      renderProteinStatus();
+    }
+    function syncGoalKcal(){
+      const g = +goalKcalInp.value;
+      if (g >= 1100 && g <= 4500) {
+        st.goal = Math.round(g);
+        save();
+      }
+    }
+    function renderProteinStatus(){
+      const cur = getTodayProt();
+      const target = getProtTarget();
+      if (!target) {
+        protStatus.textContent = `Protéines : ${cur}g · Renseigne ton poids pour calculer ta cible sèche.`;
+        return;
+      }
+      const diff = target - cur;
+      protStatus.textContent = diff > 0
+        ? `Protéines : ${cur}g / ${target}g (reste ${diff}g)`
+        : `Protéines : ${cur}g / ${target}g (objectif atteint)`;
+    }
 
     async function onPhoto() {
       const file = photoInput.files && photoInput.files[0];
@@ -727,6 +778,7 @@
       const idx = st.weights.findIndex(w => w.date === d);
       if (idx >= 0) st.weights[idx].kg = kg; else st.weights.push({ date: d, kg });
       st.weights.sort((a,b) => a.date.localeCompare(b.date));
+      if (!st.protProfile.weight) st.protProfile.weight = kg;
       wInp.value = ''; save();
     }
     function closeDay(){
@@ -736,7 +788,6 @@
       render();
     }
 
-    // Coach sèche quotidien
     function syncCondition(){
       st.condition = {
         energy: +cEnergy.value,
@@ -753,18 +804,21 @@
     }
     function localCutAdvice(question){
       const c = st.condition;
+      const curP = getTodayProt();
+      const targetP = getProtTarget();
       const lines = [];
       if (c.sleep <= 5 || c.energy <= 4) {
-        lines.push('Priorité récupération : reste sur ton objectif protéiné, évite d’aggraver le déficit et privilégie une marche douce.');
+        lines.push('Priorité récupération : garde tes protéines, évite d’aggraver le déficit et privilégie une marche douce.');
       } else if (c.phase === 'rétention d\'eau / pré-règles') {
-        lines.push('Ne juge pas ta sèche sur la balance aujourd’hui : eau + sel + fibres, et vise la régularité.');
+        lines.push('Ne juge pas ta sèche sur la balance aujourd’hui : eau, sel, fibres et régularité.');
       } else if (c.phase === 'plateau poids') {
-        lines.push('Plateau : vérifie la moyenne 14 jours, la précision des huiles/portions et les pas quotidiens.');
+        lines.push('Plateau : regarde la moyenne 14 jours, la précision des portions et les pas.');
       } else {
-        lines.push('Fenêtre sèche favorable : garde un déficit propre et un bon apport protéique.');
+        lines.push('Fenêtre sèche favorable : déficit propre et protéines régulières.');
       }
-      if (c.hunger >= 7) lines.push('Faim haute : ajoute du volume sans gluten (légumes, bouillon, skyr/œufs) avant de réduire les calories.');
-      if (c.sore >= 7) lines.push('Courbatures marquées : mobilité ou haut du corps léger plutôt que HIIT.');
+      if (targetP && curP < targetP) lines.push(`Il te manque environ ${targetP - curP}g de protéines pour ta cible sèche (${targetP}g).`);
+      if (c.hunger >= 7) lines.push('Faim haute : ajoute du volume sans gluten (légumes, bouillon, skyr/œufs).');
+      if (c.sore >= 7) lines.push('Courbatures marquées : mobilité ou haut du corps léger.');
       return `${lines.join(' ')} (${question})`;
     }
     function pushChat(role, text){ st.chat.push({ role, text }); save(); }
@@ -783,9 +837,11 @@
       syncCondition();
       pushChat('user', q);
       const c = st.condition;
+      const curP = getTodayProt();
+      const targetP = getProtTarget();
       const lastW = st.weights.length ? st.weights[st.weights.length-1].kg + ' kg' : 'n/c';
       const historyCtx = st.checkins.slice(0, 3).join(' | ');
-      const ctx = `Sèche. Poids récent: ${lastW}. Cible: ${st.goal} kcal, mangé: ${st.mange}, sport: ${st.sport}, eau: ${st.eau}, pas: ${st.steps}. État: énergie ${c.energy}/10, sommeil ${c.sleep}/10, faim ${c.hunger}/10, courbatures ${c.sore}/10, contexte: ${c.phase}. Historique: ${historyCtx}.`;
+      const ctx = `Sèche. Poids: ${lastW}. Cible kcal: ${st.goal}, mangé: ${st.mange}, protéines: ${curP}/${targetP || '?'}g, sport: ${st.sport}, eau: ${st.eau}, pas: ${st.steps}. État: énergie ${c.energy}/10, sommeil ${c.sleep}/10, faim ${c.hunger}/10, courbatures ${c.sore}/10, contexte: ${c.phase}. Historique: ${historyCtx}.`;
       if (!st.apiKey) {
         pushChat('bot', localCutAdvice(q));
         return;
@@ -807,4 +863,93 @@
       const minV = Math.min(...vals, refYVal ?? Infinity);
       const maxV = Math.max(...vals, refMax ?? -Infinity);
       const span = Math.max(1, maxV - minV);
-      const toX = i => points.length === 1 ? W/2 :
+      const toX = i => points.length === 1 ? W/2 : padX + (i/(points.length-1))*(W-padX*2);
+      const toY = v => H - padY - ((v-minV)/span)*(H-padY*2);
+      const refLine = (typeof refYVal === 'number' && isFinite(refYVal)) ? `<line x1="${padX}" y1="${toY(refYVal)}" x2="${W-padX}" y2="${toY(refYVal)}" stroke="#6c6963" stroke-dasharray="4 4" stroke-width="1.5"/>` : '';
+      const coords = points.map((p,i)=>`${toX(i).toFixed(1)},${toY(p.v).toFixed(1)}`);
+      const dots = points.map((p,i)=>`<circle cx="${toX(i).toFixed(1)}" cy="${toY(p.v).toFixed(1)}" r="4" fill="${color}"/>`).join('');
+      const labels = [0, Math.floor((points.length-1)/2), points.length-1].filter((v,i,a)=>a.indexOf(v)===i)
+        .map(i=>`<text x="${toX(i).toFixed(1)}" y="${H-4}" text-anchor="middle" fill="#6c6963" font-size="11">${fmtDate(points[i].date)}</text>`).join('');
+      svgEl.innerHTML = `${refLine}<polyline fill="none" stroke="${color}" stroke-width="3" stroke-linecap="round" points="${coords.join(' ')}"/>${dots}${labels}`;
+    }
+    function renderEvol(){
+      const days = +evolRange.value || 30;
+      const cutoff = new Date(Date.now() - days*86400000).toISOString().slice(0,10);
+      const wList = st.weights.filter(w => days === 999 || w.date >= cutoff);
+      const dList = st.dailyLogs.filter(d => days === 999 || d.date >= cutoff);
+      deltaStart.textContent = st.weights.length >= 2 ? ((st.weights[st.weights.length-1].kg - st.weights[0].kg > 0 ? '+' : '') + (st.weights[st.weights.length-1].kg - st.weights[0].kg).toFixed(1) + ' kg') : '—';
+      avgKcal.textContent = dList.length ? Math.round(dList.reduce((s,x)=>s+x.kcal,0)/dList.length) : '—';
+      avgSteps.textContent = dList.length ? Math.round(dList.reduce((s,x)=>s+x.steps,0)/dList.length) : '—';
+      drawLineChart(document.getElementById('weightChart'), wList.map(w=>({date:w.date,v:w.kg})), '#171716');
+      drawLineChart(document.getElementById('kcalChart'), dList.map(d=>({date:d.date,v:d.kcal})), '#7b9e89', st.goal, st.goal+200);
+      evolHistory.innerHTML = [...st.weights].reverse().slice(0,8).map(w=>`<div class="ex-row"><span>${fmtDate(w.date)}</span><strong>${w.kg} kg</strong></div>`).join('');
+    }
+    function exportData(){
+      const blob = new Blob([JSON.stringify({ ...st, apiKey: '' }, null, 2)], { type: 'application/json' });
+      const url = URL.createObjectURL(blob); const a = document.createElement('a');
+      a.href = url; a.download = `pulse-${todayKey()}.json`; a.click(); URL.revokeObjectURL(url);
+      evolNote.textContent = 'Export JSON téléchargé.';
+    }
+    function importData(){
+      const f = importInput.files?.[0]; if (!f) return;
+      const r = new FileReader();
+      r.onload = () => {
+        try {
+          const d = JSON.parse(r.result);
+          if (Array.isArray(d.weights)) st.weights = d.weights;
+          if (Array.isArray(d.dailyLogs)) st.dailyLogs = d.dailyLogs;
+          if (Array.isArray(d.meals)) st.meals = d.meals;
+          if (Array.isArray(d.favorites)) st.favorites = d.favorites;
+          save(); renderEvol(); evolNote.textContent = 'Import réussi.';
+        } catch { evolNote.textContent = 'JSON invalide.'; }
+      };
+      r.readAsText(f);
+    }
+
+    const pad = document.getElementById('moodPad');
+    function moveOrb(e){
+      const r = pad.getBoundingClientRect(); const pt = e.touches ? e.touches[0] : e;
+      st.mood = {
+        x: Math.max(8, Math.min(92, ((pt.clientX-r.left)/r.width)*100)),
+        y: Math.max(12, Math.min(88, ((pt.clientY-r.top)/r.height)*100))
+      };
+      pad.style.setProperty('--px', st.mood.x+'%'); pad.style.setProperty('--py', st.mood.y+'%');
+    }
+    pad.addEventListener('pointermove', e => { if (e.buttons || e.pointerType==='touch') moveOrb(e); });
+    pad.addEventListener('pointerdown', moveOrb);
+
+    function render(){
+      const [r,g] = THEMES[st.t % THEMES.length];
+      document.documentElement.style.setProperty('--accent', r); document.documentElement.style.setProperty('--green', g);
+      mangeVal.textContent = st.mange; sportVal.textContent = st.sport; goalKcal.textContent = st.goal;
+      const diff = st.mange - st.sport - st.goal; deficitVal.textContent = (diff<=0?diff:'+'+diff);
+      arcFill.style.strokeDashoffset = 296 * (1 - Math.min(1, st.mange / Math.max(1, st.goal)));
+      eauVal.textContent = st.eau; stepsTxt.textContent = `${st.steps} / 10 000 pas`;
+      pad.style.setProperty('--px', st.mood.x+'%'); pad.style.setProperty('--py', st.mood.y+'%');
+      if (!journalDate.value) journalDate.value = todayKey();
+      if (!mealDate.value) mealDate.value = todayKey();
+      if (st.apiKey && !apiKeyInp.value) apiKeyInp.value = st.apiKey;
+      if (st.protProfile.weight) protWeightInp.value = st.protProfile.weight;
+      protFactorSel.value = String(st.protProfile.factor || 2.0);
+      goalKcalInp.value = st.goal;
+      renderProteinStatus();
+      cEnergy.value = st.condition.energy; cSleep.value = st.condition.sleep;
+      cHunger.value = st.condition.hunger; cSore.value = st.condition.sore; cPhase.value = st.condition.phase;
+      lblEnergy.textContent = st.condition.energy; lblSleep.textContent = st.condition.sleep;
+      lblHunger.textContent = st.condition.hunger; lblSore.textContent = st.condition.sore;
+      renderMeals();
+      ingChips.innerHTML = st.ings.map(i => `<span class="chip ${st.sel.includes(i)?'active':''}" onclick="toggleI('${i.replace(/'/g,"\\'")}')">${i}</span>`).join('');
+      renderRecipeMatches(); renderFavs();
+      customExList.innerHTML = st.customWorkout.map(x => `<div class="ex-row"><span>${x.name}</span><span class="ex-meta">${x.spec}</span></div>`).join('');
+      wHist.textContent = st.weights.length ? 'Derniers : ' + st.weights.slice(-4).reverse().map(w=>`${w.kg} kg (${fmtDate(w.date)})`).join(' · ') : 'Aucune pesée.';
+      chatBox.innerHTML = st.chat.slice(-24).map(m => `<div class="msg ${m.role}">${m.text}</div>`).join('');
+      chatBox.scrollTop = chatBox.scrollHeight;
+      renderGround();
+    }
+
+    upsertDailyLog();
+    genSession();
+    render();
+  </script>
+</body>
+</html>
